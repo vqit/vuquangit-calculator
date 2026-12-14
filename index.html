@@ -17,7 +17,7 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);overscroll-behavior:none}
-body{display:flex;flex-direction:column;height:100dvh;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:var(--text);-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden}
+body{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:var(--text);-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
 </style>
 </head>
@@ -50,10 +50,20 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .scr::-webkit-scrollbar{width:3px}
 .scr::-webkit-scrollbar-thumb{background:#777;border-radius:2px}
 .in{margin-top:auto}
+.tape{flex:none;height:68px;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;padding:0 12px 0 12px;display:none}
+.tape.on{display:block}
+.tape::-webkit-scrollbar{width:3px}
+.tape::-webkit-scrollbar-thumb{background:#9a9a9a;border-radius:2px}
+.te{height:68px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;padding:6px 0 4px;scroll-snap-align:end}
+.te:active{background:#f1f2fa}
+.te .ea{font-size:15px;color:#8a8a8a;font-weight:300;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.te .eb{font-size:24px;color:#8a8a8a;font-weight:300;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rule{flex:none;height:1px;background:#e4e4e4;margin:0 10px;display:none}
+.rule.on{display:block}
 .caret{display:inline-block;width:2px;height:.95em;margin:0 -1px;background:#3f51b5;vertical-align:-.1em;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .expr{text-align:right;word-break:break-all;line-height:1.18;font-weight:300;color:#111;min-height:1.18em}
-.prev{-webkit-user-select:text;user-select:text;text-align:right;color:#8a8a8a;font-size:30px;font-weight:300;min-height:36px;padding-top:6px;word-break:break-all}
+.prev{-webkit-user-select:text;user-select:text;text-align:right;color:#6f6f6f;font-size:36px;font-weight:400;min-height:44px;padding-top:4px;word-break:break-all}
 .tools{flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 14px}
 .tools button{height:44px;display:grid;place-items:center;color:var(--blue)}
 .tools .t1{width:64px;justify-content:start}
@@ -62,7 +72,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .sci{display:none;grid-template-columns:repeat(6,1fr);gap:6px}
 .sci.on{display:grid}
 .sci button{height:44px;font-size:18px}
-.pad{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.pad{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:max(2px,calc(env(safe-area-inset-bottom) - 14px))}
 .k{height:min(19.25vw,84px);background:#fff;border:1px solid var(--line);border-radius:8px;font-size:34px;font-weight:300;display:grid;place-items:center;box-shadow:0 1px 0 rgba(0,0,0,.04)}
 .k:active{background:#dfe2f4}
 .k.op{color:var(--blue);font-weight:400}
@@ -74,6 +84,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 </style>
 <main>
   <div class="disp">
+    <div class="tape" id="tape"></div>
+    <div class="rule" id="rule"></div>
     <div class="scr" id="scr">
       <div class="in">
         <div class="expr" id="expr"></div>
@@ -274,7 +286,25 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     return s;
   }
   function mkCaret(){var c=document.createElement('span');c.className='caret';c.id='caret';return c}
+  var tapeEl=$('tape'),ruleEl=$('rule'),tapeN=-1;
+  function renderTape(){
+    tapeN=hist.length;
+    tapeEl.textContent='';
+    var on=hist.length>0;
+    tapeEl.classList.toggle('on',on);ruleEl.classList.toggle('on',on);
+    if(!on)return;
+    hist.forEach(function(h){
+      var d=document.createElement('div');d.className='te';
+      var a=document.createElement('div');a.className='ea';a.textContent=fmt(h.e);
+      var b=document.createElement('div');b.className='eb';b.textContent='= '+fmt(h.r);
+      d.appendChild(a);d.appendChild(b);
+      d.addEventListener('click',function(){expr=h.r;pos=expr.length;fresh=true;render()});
+      tapeEl.appendChild(d);
+    });
+    tapeEl.scrollTop=tapeEl.scrollHeight;
+  }
   function render(){
+    if(tapeN!==hist.length)renderTape();
     exprEl.textContent='';
     var f=document.createDocumentFragment();
     function ch(i,t){if(i===pos)f.appendChild(mkCaret());f.appendChild(mk(t,'',i))}
@@ -347,7 +377,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       try{
         var v=evaluate(expr),r=numStr(v);
         if(!/^[\d.]+$/.test(expr.replace(/[+−×÷^.]+$/,''))||expr!==r){
-          hist.push({e:expr,r:r});save();
+          hist.push({e:expr,r:r});if(hist.length>100)hist.shift();tapeN=-1;save();
         }
         expr=r;pos=expr.length;fresh=true;
       }catch(e){
@@ -461,7 +491,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   $('closeHist').addEventListener('click',function(){histEl.classList.remove('on')});
   $('moreBtn').addEventListener('click',function(ev){ev.stopPropagation();menu.classList.toggle('on')});
   document.addEventListener('click',function(){menu.classList.remove('on')});
-  $('clearHist').addEventListener('click',function(){hist=[];save();renderHist()});
+  $('clearHist').addEventListener('click',function(){hist=[];save();renderHist();render()});
   window.addEventListener('resize',render);
 
   /* ---------- giữ màn hình luôn sáng khi đang mở app ---------- */
