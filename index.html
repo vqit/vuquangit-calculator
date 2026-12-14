@@ -431,6 +431,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       if(o>cl&&/[\d.)%πe!]$/.test(L))ins(')');else ins('(');
       return;
     }
+    if(k===')'){
+      var o2=(L.match(/\(/g)||[]).length,c2=(L.match(/\)/g)||[]).length;
+      if(o2>c2&&/[\d.)%πe!]$/.test(L))ins(')');
+      return;
+    }
     ins(k); /* hàm, hằng số */
   }
   function backspace(){
@@ -443,6 +448,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 
   $('pad').addEventListener('click',function(ev){
     var b=ev.target.closest('[data-k]');if(!b)return;
+    if(b.blur)b.blur();
     var r=press(b.getAttribute('data-k'));
     if(r==='keep')return;
     render();
@@ -493,6 +499,57 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   document.addEventListener('click',function(){menu.classList.remove('on')});
   $('clearHist').addEventListener('click',function(){hist=[];save();renderHist();render()});
   window.addEventListener('resize',render);
+
+
+  /* ---------- nhập bằng bàn phím máy tính ---------- */
+  function del(){
+    fresh=false;
+    if(pos>=expr.length)return;
+    var R=expr.slice(pos).replace(/^(sin\(|cos\(|tan\(|ln\(|log\(|√\(|[\s\S])/,'');
+    expr=expr.slice(0,pos)+R;
+  }
+  function moveCaret(d){
+    fresh=false;
+    var p=Math.max(0,Math.min(expr.length,pos+d)),re=/(sin|cos|tan|log|ln|√)\(/g,m;
+    while((m=re.exec(expr))){
+      var s0=m.index,e0=s0+m[0].length;
+      if(p>s0&&p<e0){p=d<0?s0:e0;break}
+    }
+    pos=p;
+  }
+  var KMAP={'*':'×','x':'×','X':'×','/':'÷','-':'−','+':'+','^':'^','%':'%','!':'!','(':'(',')':')',',':',','.':',','=':'=','Enter':'=','Escape':'C','Delete':'DEL','Backspace':'BS'};
+  document.addEventListener('keydown',function(ev){
+    if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    var k=ev.key,act=null;
+    if(/^\d$/.test(k))act=k;
+    else if(k==='ArrowLeft'||k==='ArrowRight'||k==='Home'||k==='End'){
+      ev.preventDefault();
+      if(k==='Home'){pos=0;fresh=false}
+      else if(k==='End'){pos=expr.length;fresh=false}
+      else moveCaret(k==='ArrowLeft'?-1:1);
+      render();return;
+    }
+    else if(Object.prototype.hasOwnProperty.call(KMAP,k))act=KMAP[k];
+    else return;
+    ev.preventDefault();
+    var r;
+    if(act==='BS')backspace();
+    else if(act==='DEL')del();
+    else r=press(act);
+    if(r!=='keep')render();
+  });
+  document.addEventListener('paste',function(ev){
+    var cd=ev.clipboardData||window.clipboardData;
+    var t=cd?cd.getData('text'):'';
+    if(!t)return;
+    ev.preventDefault();
+    t=t.replace(/\s/g,'').replace(/[*xX]/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+    if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(/,/g,'.');
+    else t=t.replace(/\d{1,3}(\.\d{3})+(?!\d)/g,function(m){return m.indexOf('0.')===0?m:m.replace(/\./g,'')});
+    t=t.replace(/[^\d.+−×÷^()%!]/g,'');
+    if(!t)return;
+    startFresh();ins(t);render();
+  });
 
   /* ---------- giữ màn hình luôn sáng khi đang mở app ---------- */
   var wl=null;
