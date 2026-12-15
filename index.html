@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="vuquangit calculator">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#383838">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
@@ -24,11 +24,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 <body>
 
 <style>
-header{background:var(--bar);color:#fff;padding-top:env(safe-area-inset-top);flex:none}
+header{background:#fff;color:#111;border-bottom:1px solid #dcdcdc;padding-top:env(safe-area-inset-top);flex:none}
 .bar{height:44px;display:flex;align-items:center;padding:0 10px 0 18px;gap:18px}
 .bar h1{font-size:19px;font-weight:400;margin:0;flex:1;letter-spacing:.2px}
-.bar button{width:36px;height:36px;display:grid;place-items:center;color:#fff;border-radius:50%}
-.bar button:active{background:rgba(255,255,255,.16)}
+.bar button{width:36px;height:36px;display:grid;place-items:center;color:#111;border-radius:50%;-webkit-touch-callout:none}
+.bar button:active{background:rgba(0,0,0,.08)}
+.chev{transition:transform .2s}
+.chev.up{transform:rotate(180deg)}
 .menu{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 40px);background:#fff;color:#111;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:6px 0;z-index:30;display:none;min-width:170px}
 .menu.on{display:block}
 .menu button{display:block;width:100%;text-align:left;padding:12px 18px;font-size:16px}
@@ -37,8 +39,8 @@ header{background:var(--bar);color:#fff;padding-top:env(safe-area-inset-top);fle
 <header>
   <div class="bar">
     <h1>vuquangit calculator</h1>
-    <button aria-label="Lịch sử" id="histBtn"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7.5V12l3 2"/></svg></button>
-    <button aria-label="Thêm" id="moreBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="4.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19.5" r="2"/></svg></button>
+    <button aria-label="Lịch sử" id="histBtn"><svg class="chev" id="chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button aria-label="Thêm" id="moreBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="#111"><circle cx="12" cy="4.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19.5" r="2"/></svg></button>
   </div>
 </header>
 <div class="menu" id="menu"><button id="clearHist">Xóa lịch sử</button></div>
@@ -144,7 +146,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .hl{flex:1;overflow-y:auto;padding:4px 0 24px}
 .hi{display:block;width:100%;text-align:right;padding:12px 18px;border-bottom:1px solid #f0f0f0}
 .hi:active{background:#eef0fb}
-.hi .a{color:#888;font-size:17px;word-break:break-all}
+.hi .a{color:#888;font-size:24px;word-break:break-all}
 .hi .b{font-size:28px;font-weight:300;word-break:break-all}
 .empty{padding:40px 18px;text-align:center;color:#999;font-size:16px}
 </style>
@@ -286,13 +288,17 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     return s;
   }
   function mkCaret(){var c=document.createElement('span');c.className='caret';c.id='caret';return c}
-  var tapeEl=$('tape'),ruleEl=$('rule'),tapeN=-1;
+  var tapeEl=$('tape'),ruleEl=$('rule'),tapeN=-1,tapeOpen=false;
   function renderTape(){
     tapeN=hist.length;
     tapeEl.textContent='';
-    var on=hist.length>0;
-    tapeEl.classList.toggle('on',on);ruleEl.classList.toggle('on',on);
-    if(!on)return;
+    tapeEl.classList.toggle('on',tapeOpen);ruleEl.classList.toggle('on',tapeOpen);
+    if(!tapeOpen)return;
+    if(!hist.length){
+      var e0=document.createElement('div');e0.className='te';
+      var m0=document.createElement('div');m0.className='eb';m0.style.fontSize='17px';m0.textContent='Chưa có phép tính nào';
+      e0.appendChild(m0);tapeEl.appendChild(e0);return;
+    }
     hist.forEach(function(h){
       var d=document.createElement('div');d.className='te';
       var a=document.createElement('div');a.className='ea';a.textContent=fmt(h.e);
@@ -493,7 +499,23 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       })(hist[i]);
     }
   }
-  $('histBtn').addEventListener('click',function(){menu.classList.remove('on');renderHist();histEl.classList.add('on')});
+  function openHist(){menu.classList.remove('on');renderHist();histEl.classList.add('on')}
+  var hb=$('histBtn'),hT=null,hFired=false;
+  hb.addEventListener('pointerdown',function(){
+    hFired=false;
+    hT=setTimeout(function(){hFired=true;openHist()},500);
+  });
+  function endH(){clearTimeout(hT)}
+  hb.addEventListener('pointerup',endH);
+  hb.addEventListener('pointerleave',endH);
+  hb.addEventListener('pointercancel',endH);
+  hb.addEventListener('contextmenu',function(ev){ev.preventDefault()});
+  hb.addEventListener('click',function(){
+    if(hFired){hFired=false;return}
+    tapeOpen=!tapeOpen;
+    $('chev').classList.toggle('up',tapeOpen);
+    renderTape();
+  });
   $('closeHist').addEventListener('click',function(){histEl.classList.remove('on')});
   $('moreBtn').addEventListener('click',function(ev){ev.stopPropagation();menu.classList.toggle('on')});
   document.addEventListener('click',function(){menu.classList.remove('on')});
