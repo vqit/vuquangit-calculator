@@ -25,11 +25,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 
 <style>
 header{background:var(--bar);color:#fff;padding-top:env(safe-area-inset-top);flex:none}
-.bar{height:56px;display:flex;align-items:center;padding:0 10px 0 18px;gap:18px}
-.bar h1{font-size:21px;font-weight:400;margin:0;flex:1;letter-spacing:.2px}
-.bar button{width:40px;height:40px;display:grid;place-items:center;color:#fff;border-radius:50%}
+.bar{height:44px;display:flex;align-items:center;padding:0 10px 0 18px;gap:18px}
+.bar h1{font-size:19px;font-weight:400;margin:0;flex:1;letter-spacing:.2px}
+.bar button{width:36px;height:36px;display:grid;place-items:center;color:#fff;border-radius:50%}
 .bar button:active{background:rgba(255,255,255,.16)}
-.menu{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 52px);background:#fff;color:#111;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:6px 0;z-index:30;display:none;min-width:170px}
+.menu{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 40px);background:#fff;color:#111;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:6px 0;z-index:30;display:none;min-width:170px}
 .menu.on{display:block}
 .menu button{display:block;width:100%;text-align:left;padding:12px 18px;font-size:16px}
 .menu button:active{background:#eee}
@@ -50,14 +50,14 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .scr::-webkit-scrollbar{width:3px}
 .scr::-webkit-scrollbar-thumb{background:#777;border-radius:2px}
 .in{margin-top:auto}
-.tape{flex:none;height:76px;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;padding:0 14px 0 12px;display:none;background:#f1f1f1}
+.tape{flex:none;height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;padding:0 14px 0 12px;display:none;background:#f1f1f1}
 .tape.on{display:block}
 .tape::-webkit-scrollbar{width:3px}
 .tape::-webkit-scrollbar-thumb{background:#9a9a9a;border-radius:2px}
-.te{height:76px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;padding:6px 0 4px;scroll-snap-align:end}
+.te{height:80px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;padding:6px 0 4px;scroll-snap-align:end}
 .te:active{background:#e6e6ea}
-.te .ea{font-size:22px;color:#4a4a4a;font-weight:400;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.te .eb{font-size:24px;color:#8a8a8a;font-weight:300;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.te .ea{font-size:25px;color:#4a4a4a;font-weight:400;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.te .eb{font-size:24px;color:#707070;font-weight:300;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rule{flex:none;height:1px;background:#dcdcdc;display:none}
 .rule.on{display:block}
 .caret{display:inline-block;width:2px;height:.95em;margin:0 -1px;background:#3f51b5;vertical-align:-.1em;animation:blink 1s steps(1) infinite}
@@ -148,7 +148,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .hi .b{font-size:28px;font-weight:300;word-break:break-all}
 .empty{padding:40px 18px;text-align:center;color:#999;font-size:16px}
 </style>
-<div class="hist" id="hist" style="top:calc(env(safe-area-inset-top) + 56px);position:fixed">
+<div class="hist" id="hist" style="top:calc(env(safe-area-inset-top) + 44px);position:fixed">
   <div class="hh"><span>Lịch sử</span><button id="closeHist">Đóng</button></div>
   <div class="hl" id="hl"></div>
 </div>
