@@ -181,19 +181,74 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     var t=[],i=0,m;
     while(i<s.length){
       var c=s[i],rest=s.slice(i);
-      if(m=/^(\d+\.?\d*|\.\d+)/.exec(rest)){t.push({n:parseFloat(m[0])});i+=m[0].length;continue}
+      if(m=/^(\d+\.?\d*|\.\d+)/.exec(rest)){t.push({n:parseFloat(m[0]),r:m[0]});i+=m[0].length;continue}
       if(m=/^(sin|cos|tan|ln|log)/.exec(rest)){t.push({f:m[1]});i+=m[1].length;continue}
       if('+−-×÷^()%!√πe'.indexOf(c)>=0){t.push({o:c==='-'?'−':c});i++;continue}
       throw new Error('tok');
     }
     return t;
   }
-  function evaluate(src){
+  function normalize(src){
     var s=src;
     while(s&&(isOp(s[s.length-1])||s[s.length-1]==='.'))s=s.slice(0,-1);
     if(!s)throw new Error('empty');
     var open=(s.match(/\(/g)||[]).length,close=(s.match(/\)/g)||[]).length;
     while(close<open){s+=')';close++}
+    return s;
+  }
+  /* tính chính xác từng chữ số khi chỉ có số nguyên và + − × ^ ( ) */
+  function evalExact(s){
+    var t=tokenize(s),p=0,Z=BigInt(0);
+    function pk(){return t[p]}
+    function isO(x){return pk()&&pk().o===x}
+    function ex(){
+      var l=tm();
+      while(isO('+')||isO('−')){var o=t[p++].o,r=tm();l=o==='+'?l+r:l-r}
+      return l;
+    }
+    function tm(){
+      var l=un();
+      for(;;){
+        if(isO('×')){p++;l=l*un()}
+        else if(pk()&&(pk().n!==undefined||pk().o==='(')){l=l*un()}
+        else break;
+      }
+      return l;
+    }
+    function un(){
+      if(isO('−')){p++;return -un()}
+      if(isO('+')){p++;return un()}
+      return pw();
+    }
+    function pw(){
+      var b=pr();
+      if(isO('^')){
+        p++;var e=un();
+        if(e<Z||e>BigInt(2000))throw new Error('x');
+        return b**e;
+      }
+      return b;
+    }
+    function pr(){
+      var k=t[p++];
+      if(!k)throw new Error('x');
+      if(k.n!==undefined){if(k.r.indexOf('.')>=0)throw new Error('x');return BigInt(k.r)}
+      if(k.o==='('){var v=ex();if(isO(')'))p++;return v}
+      throw new Error('x');
+    }
+    var r=ex();
+    if(p<t.length)throw new Error('x');
+    var str=r.toString();
+    if(str.length>400)throw new Error('x');
+    return str.replace('-','−');
+  }
+  function calc(src){
+    var s=normalize(src);
+    try{if(typeof BigInt==='function')return evalExact(s)}catch(e){}
+    return numStr(evaluate(src));
+  }
+  function evaluate(src){
+    var s=normalize(src);
     var t=tokenize(s),p=0;
     function pk(){return t[p]}
     function isO(x){return pk()&&pk().o===x}
@@ -274,11 +329,17 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(!isFinite(res.v))throw new Error('inf');
     return res.v;
   }
+  function plain(str){
+    var m=/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i.exec(str);
+    if(!m)return str;
+    var sign=m[1],ip=m[2],fp=m[3]||'',ex=parseInt(m[4],10),digits=ip+fp,pp=ip.length+ex;
+    if(pp<=0)return sign+'0.'+new Array(1-pp).join('0')+digits;
+    if(pp>=digits.length)return sign+digits+new Array(pp-digits.length+1).join('0');
+    return sign+digits.slice(0,pp)+'.'+digits.slice(pp);
+  }
   function numStr(v){
     var r=parseFloat(v.toPrecision(12));
-    var s=String(r);
-    if(/e/i.test(s))s=s.replace(/e\+?(-?\d+)/i,'×10^($1)');
-    return s.replace(/-/g,'−');
+    return plain(String(r)).replace(/-/g,'−');
   }
 
   /* ---------- vẽ màn hình ---------- */
@@ -323,8 +384,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   }
   function fitPrev(){
     var fs=36;
+    prevEl.style.whiteSpace='nowrap';prevEl.style.wordBreak='normal';
     prevEl.style.fontSize=fs+'px';
-    while(prevEl.scrollWidth>prevEl.clientWidth+1&&fs>18){fs-=2;prevEl.style.fontSize=fs+'px'}
+    while(prevEl.scrollWidth>prevEl.clientWidth+1&&fs>14){fs-=2;prevEl.style.fontSize=fs+'px'}
+    if(prevEl.scrollWidth>prevEl.clientWidth+1){prevEl.style.whiteSpace='normal';prevEl.style.wordBreak='break-all'}
   }
   function render(){
     if(tapeN!==hist.length)renderTape();
@@ -352,7 +415,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       try{
         var core=expr.replace(/[+−×÷^.]+$/,'');
         if(core&&!/^[\d.]+$/.test(core)&&!/^−[\d.]+$/.test(core)){
-          pv=fmt(numStr(evaluate(expr)));
+          pv=fmt(calc(expr));
         }
       }catch(e){pv=''}
     }
@@ -397,7 +460,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(k==='='){
       if(!expr)return;
       try{
-        var v=evaluate(expr),r=numStr(v);
+        var r=calc(expr);
         if(!/^[\d.]+$/.test(expr.replace(/[+−×÷^.]+$/,''))||expr!==r){
           hist.push({e:expr,r:r});if(hist.length>100)hist.shift();tapeN=-1;save();
         }
