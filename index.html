@@ -52,6 +52,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .scr::-webkit-scrollbar{width:3px}
 .scr::-webkit-scrollbar-thumb{background:#777;border-radius:2px}
 .in{margin-top:auto}
+.scr.ctr .in{margin-bottom:auto}
+.bk{display:inline-block;width:0;height:0}
 .tape{flex:none;height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:y proximity;padding:0 14px 0 12px;display:none;background:#f1f1f1}
 .tape.on{display:block}
 .tape::-webkit-scrollbar{width:3px}
@@ -64,8 +66,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .rule.on{display:block}
 .caret{display:inline-block;width:2px;height:.95em;margin:0 -1px;background:#3f51b5;vertical-align:-.1em;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.expr{text-align:right;word-break:break-all;line-height:1.18;font-weight:300;color:#111;min-height:1.18em}
-.prev{-webkit-user-select:text;user-select:text;text-align:right;color:#6f6f6f;font-size:36px;font-weight:400;min-height:44px;padding-top:4px;word-break:break-all}
+.expr{text-align:right;word-break:normal;overflow-wrap:normal;line-height:1.18;font-weight:300;color:#111;min-height:1.18em}
+.prev{-webkit-user-select:text;user-select:text;text-align:right;color:#6f6f6f;font-size:36px;font-weight:400;min-height:44px;padding-top:4px;white-space:nowrap}
 .tools{flex:none;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 14px}
 .tools button{height:44px;display:grid;place-items:center;color:var(--blue)}
 .tools .t1{width:64px;justify-content:start}
@@ -88,7 +90,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   <div class="disp">
     <div class="tape" id="tape"></div>
     <div class="rule" id="rule"></div>
-    <div class="scr" id="scr">
+    <div class="scr ctr" id="scr">
       <div class="in">
         <div class="expr" id="expr"></div>
         <div class="prev" id="prev"></div>
@@ -309,11 +311,26 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     });
     tapeEl.scrollTop=tapeEl.scrollHeight;
   }
+  function fitExpr(){
+    var base=Math.min(window.innerWidth*0.17,72),lo=base*0.5,fs=base;
+    exprEl.style.whiteSpace='nowrap';
+    exprEl.style.fontSize=fs+'px';
+    while(exprEl.scrollWidth>exprEl.clientWidth+1&&fs>lo){fs-=2;exprEl.style.fontSize=fs+'px'}
+    if(exprEl.scrollWidth>exprEl.clientWidth+1){
+      exprEl.style.whiteSpace='normal';
+      while(exprEl.scrollWidth>exprEl.clientWidth+1&&fs>20){fs-=2;exprEl.style.fontSize=fs+'px'}
+    }
+  }
+  function fitPrev(){
+    var fs=36;
+    prevEl.style.fontSize=fs+'px';
+    while(prevEl.scrollWidth>prevEl.clientWidth+1&&fs>18){fs-=2;prevEl.style.fontSize=fs+'px'}
+  }
   function render(){
     if(tapeN!==hist.length)renderTape();
     exprEl.textContent='';
     var f=document.createDocumentFragment();
-    function ch(i,t){if(i===pos)f.appendChild(mkCaret());f.appendChild(mk(t,'',i))}
+    function ch(i,t){if(isOp(t)){var bk0=document.createElement('span');bk0.className='bk';f.appendChild(bk0)}if(i===pos)f.appendChild(mkCaret());f.appendChild(mk(t,'',i))}
     function plain(a,b){for(var i=a;i<b;i++)ch(i,expr[i])}
     var re=/\d+(\.\d*)?|\.\d+/g,last=0,m;
     while((m=re.exec(expr))){
@@ -329,9 +346,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     plain(last,expr.length);
     if(pos===expr.length)f.appendChild(mkCaret());
     exprEl.appendChild(f);
-    var n=expr.length,base2=Math.min(window.innerWidth*0.17,72),fs;
-    fs=n<=8?base2:n<=12?base2*.78:n<=18?base2*.58:base2*.44;
-    exprEl.style.fontSize=fs+'px';
+    fitExpr();
     var pv='';
     if(expr){
       try{
@@ -342,6 +357,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       }catch(e){pv=''}
     }
     prevEl.textContent=pv;
+    fitPrev();
     var cr=$('caret');
     if(cr&&cr.scrollIntoView){try{cr.scrollIntoView({block:'nearest'})}catch(e){}}
   }
@@ -514,6 +530,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(hFired){hFired=false;return}
     tapeOpen=!tapeOpen;
     $('chev').classList.toggle('up',tapeOpen);
+    scr.classList.toggle('ctr',!tapeOpen);
     renderTape();
   });
   $('closeHist').addEventListener('click',function(){histEl.classList.remove('on')});
