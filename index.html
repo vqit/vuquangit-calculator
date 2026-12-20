@@ -174,9 +174,30 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .hi .a{color:#888;font-size:24px;word-break:break-all}
 .hi .b{font-size:28px;font-weight:300;word-break:break-all}
 .empty{padding:40px 18px;text-align:center;color:#999;font-size:16px}
+.hr{display:flex;align-items:center;gap:10px}
+.hh .hr button{display:grid;place-items:center}
+.hh #hSearch{width:34px;height:34px;padding:0;border-radius:50%}
+.hh #hSearch:active{background:rgba(0,0,0,.08)}
+.hh #hSearch.on{background:#eef0fb}
+.hs{flex:none;display:none;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:#f7f7fa}
+.hs.on{display:flex}
+.hs input{flex:1;min-width:0;font-size:17px;padding:8px 10px;border:1.5px solid #3f51b5;border-radius:8px;background:#fff;outline:none;font-family:inherit;color:#111;-webkit-user-select:text;user-select:text}
+.hs button{color:#666;font-size:20px;width:32px;height:32px;display:grid;place-items:center}
+.tm .card{max-height:calc(100vh - env(safe-area-inset-top) - 64px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tm .si{display:block;width:100%;text-align:left;font-size:16px;padding:11px 4px;border-bottom:1px solid #e4e6f2}
+.tm .si:last-of-type{border-bottom:0}
+.tm .si:active{background:#e6e9f7}
+.tm .si.dg{color:#c62828}
+.tm .pn{display:none}
+.tm .pn.show{display:block}
+.tm .sz{font-size:14px;color:#555;margin-bottom:10px}
+.tm input[type=date]{margin-bottom:8px;min-height:42px;-webkit-appearance:none;appearance:none}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:rgba(40,40,40,.94);color:#fff;font-size:15px;padding:10px 16px;border-radius:20px;z-index:60;max-width:calc(100vw - 32px);text-align:center;display:none;pointer-events:none}
+.toast.on{display:block}
 </style>
 <div class="hist" id="hist" style="top:calc(env(safe-area-inset-top) + 44px);position:fixed">
-  <div class="hh"><span>Lịch sử</span><button id="closeHist">Đóng</button></div>
+  <div class="hh"><span>Lịch sử</span><span class="hr"><button id="hSearch" aria-label="Tìm kiếm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3f51b5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button id="closeHist">Đóng</button></span></div>
+  <div class="hs" id="hs"><input id="hq" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Tìm biểu thức, kết quả, ghi chú"><button id="hqx" aria-label="Xóa ô tìm">✕</button></div>
   <div class="hl" id="hl"></div>
 </div>
 
@@ -185,19 +206,40 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   <div class="card">
     <button class="it" id="tmDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>Xóa lịch sử</button>
     <div class="box" id="tmDelBox">
-      <div class="lb">Xóa toàn bộ lịch sử và ghi chú?</div>
-      <div class="acts"><button class="cn" id="tmDelNo">Hủy</button><button class="dg" id="tmDelYes">Xóa</button></div>
+      <div class="pn show" id="dList">
+        <button class="si" id="dAll">Xóa toàn bộ</button>
+        <button class="si" id="dRange">Xóa từ ngày … đến ngày …</button>
+        <button class="si" id="dNoNote">Xóa dòng không có ghi chú</button>
+      </div>
+      <div class="pn" id="dRangeP">
+        <div class="lb">Từ ngày</div>
+        <input type="date" id="dFrom">
+        <div class="lb">Đến ngày</div>
+        <input type="date" id="dTo">
+        <div class="err" id="dErr"></div>
+        <div class="acts"><button class="cn" id="dRangeNo">Hủy</button><button class="sv" id="dRangeGo">Tiếp tục</button></div>
+      </div>
+      <div class="pn" id="dConfP">
+        <div class="lb" id="dConfT" style="color:#111;font-size:16px"></div>
+        <div class="acts"><button class="cn" id="dConfNo">Hủy</button><button class="dg" id="dConfYes">Xóa</button></div>
+      </div>
     </div>
     <div class="sep"></div>
     <button class="it" id="tmMem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0-16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></svg>Bộ nhớ máy tính</button>
     <div class="box" id="tmMemBox">
+      <div class="sz" id="tmSize"></div>
       <div class="lb">Lưu tối đa (số biểu thức)</div>
       <input id="tmInp" type="text" inputmode="numeric" autocomplete="off">
       <div class="err" id="tmErr"></div>
       <div class="acts"><button class="cn" id="tmMemNo">Hủy</button><button class="sv" id="tmMemYes">Lưu</button></div>
     </div>
+    <div class="sep"></div>
+    <button class="it" id="tmBak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Sao lưu JSON</button>
+    <button class="it" id="tmRes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Khôi phục</button>
+    <input type="file" id="rFile" accept=".json,application/json,text/plain" style="display:none">
   </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
 (function(){
@@ -665,7 +707,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(k===dayKey(y.getTime()))return 'Hôm qua · '+ds;
     return ds;
   }
-  function closeHistScreen(){histEl.classList.remove('on')}
+  var hs=$('hs'),hq=$('hq'),q='';
+  function resetSearch(){hs.classList.remove('on');$('hSearch').classList.remove('on');hq.value='';q=''}
+  function closeHistScreen(){histEl.classList.remove('on');resetSearch()}
+  function fold(t){
+    t=String(t).toLowerCase().replace(/đ/g,'d');
+    try{t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){}
+    return t.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+  }
+  function matches(h,terms){
+    var hay=fold(h.e+' '+fmt(h.e)+' '+h.r+' '+fmt(h.r)+' '+(h.n||''));
+    for(var i=0;i<terms.length;i++)if(hay.indexOf(terms[i])<0)return false;
+    return true;
+  }
   function loadResult(h){expr=h.r;pos=expr.length;fresh=true;render()}
   function loadExpr(h){expr=h.e;pos=expr.length;fresh=false;render()}
   function buildEntry(h){
@@ -710,9 +764,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(!hist.length){
       var d=document.createElement('div');d.className='empty';d.textContent='Chưa có phép tính nào';hl.appendChild(d);return;
     }
+    var terms=fold(q).split(/\s+/).filter(Boolean),shown=0;
     var lastKey=null;
     for(var i=hist.length-1;i>=0;i--){
       var h=hist[i],key=h.t?dayKey(h.t):0;
+      if(terms.length&&!matches(h,terms))continue;
+      shown++;
       if(key!==lastKey){
         lastKey=key;
         var dh=document.createElement('div');dh.className='dayh';
@@ -721,8 +778,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       }
       hl.appendChild(buildEntry(h));
     }
+    if(!shown){
+      var d2=document.createElement('div');d2.className='empty';d2.textContent='Không tìm thấy kết quả';hl.appendChild(d2);
+    }
   }
-  function openHist(){closeTm();renderHist();histEl.classList.add('on');hl.scrollTop=0}
+  $('hSearch').addEventListener('click',function(){
+    var on=!hs.classList.contains('on');
+    hs.classList.toggle('on',on);this.classList.toggle('on',on);
+    if(on){hq.focus()}else{hq.value='';q='';renderHist()}
+  });
+  hq.addEventListener('input',function(){q=hq.value;renderHist();hl.scrollTop=0});
+  hq.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();hq.blur()}});
+  $('hqx').addEventListener('click',function(){hq.value='';q='';renderHist();hl.scrollTop=0;hq.focus()});
+  function openHist(){closeTm();resetSearch();renderHist();histEl.classList.add('on');hl.scrollTop=0}
 
   /* nút mũi tên: bấm = bật/tắt banner, bấm giữ = màn hình lịch sử */
   bindPress($('histBtn'),function(){
@@ -738,20 +806,78 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   function closeTm(){tm.classList.remove('on')}
   function openTm(){
     tmDelBox.classList.remove('show');tmMemBox.classList.remove('show');tmErr.textContent='';
+    delState('list');
     tm.classList.add('on');
   }
   bindPress($('title'),function(){},openTm);
   $('tmDim').addEventListener('click',closeTm);
-  $('tmDel').addEventListener('click',function(){tmMemBox.classList.remove('show');tmDelBox.classList.toggle('show')});
-  $('tmDelNo').addEventListener('click',function(){tmDelBox.classList.remove('show')});
-  $('tmDelYes').addEventListener('click',function(){
-    hist=[];save();tapeN=-1;renderHist();closeTm();render();
+  /* ---------- toast ---------- */
+  var toastEl=$('toast'),toastT=null;
+  function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on')},3200)}
+
+  /* ---------- xóa lịch sử (có xác nhận) ---------- */
+  var dPanels={list:$('dList'),range:$('dRangeP'),conf:$('dConfP')},pend=null;
+  function delState(st){for(var k in dPanels)dPanels[k].classList.toggle('show',k===st)}
+  function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+  function dmy(v){var p=v.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+  function askDel(text,n,keep){
+    if(!n){toast('Không có dòng nào để xóa');return}
+    $('dConfT').textContent=text+' Không thể hoàn tác.';
+    pend=keep;delState('conf');
+  }
+  function doDel(){
+    if(!pend)return;
+    var before=hist.length;hist=hist.filter(pend);pend=null;
+    var n=before-hist.length;
+    save();tapeN=-1;renderHist();closeTm();render();
+    toast('Đã xóa '+n+' dòng');
+  }
+  $('tmDel').addEventListener('click',function(){
+    tmMemBox.classList.remove('show');
+    var open=!tmDelBox.classList.contains('show');
+    delState('list');tmDelBox.classList.toggle('show',open);
   });
+  $('dAll').addEventListener('click',function(){
+    askDel('Xóa toàn bộ '+hist.length+' dòng lịch sử và ghi chú?',hist.length,function(){return false});
+  });
+  $('dNoNote').addEventListener('click',function(){
+    var n=hist.filter(function(h){return !h.n}).length;
+    askDel('Xóa '+n+' dòng không có ghi chú?',n,function(h){return !!h.n});
+  });
+  $('dRange').addEventListener('click',function(){
+    var t=ymd(new Date());
+    if(!$('dFrom').value)$('dFrom').value=t;
+    if(!$('dTo').value)$('dTo').value=t;
+    $('dErr').textContent='';delState('range');
+  });
+  $('dRangeNo').addEventListener('click',function(){delState('list')});
+  $('dRangeGo').addEventListener('click',function(){
+    var f=$('dFrom').value,t=$('dTo').value;
+    if(!f||!t){$('dErr').textContent='Chọn đủ ngày bắt đầu và ngày kết thúc';return}
+    if(f>t){$('dErr').textContent='Ngày bắt đầu phải trước hoặc bằng ngày kết thúc';return}
+    var fp=f.split('-'),tp=t.split('-');
+    var from=new Date(+fp[0],+fp[1]-1,+fp[2]).getTime(),to=new Date(+tp[0],+tp[1]-1,+tp[2]+1).getTime()-1;
+    var inR=function(h){return !!h.t&&h.t>=from&&h.t<=to};
+    var n=hist.filter(inR).length;
+    askDel('Xóa '+n+' dòng từ ngày '+dmy(f)+' đến ngày '+dmy(t)+'?',n,function(h){return !inR(h)});
+  });
+  $('dConfNo').addEventListener('click',function(){pend=null;delState('list')});
+  $('dConfYes').addEventListener('click',doDel);
+
+  function fmtMB(b){
+    var m=b/1048576;
+    if(m>0&&m<0.01)return '< 0,01 MB';
+    return m.toFixed(2).replace('.',',')+' MB';
+  }
+  function showSize(){
+    var b=0;try{b=new Blob([JSON.stringify(hist)]).size}catch(e){}
+    $('tmSize').textContent='Dung lượng hiện tại: '+fmtMB(b)+' ('+fmt(String(hist.length))+' dòng)';
+  }
   $('tmMem').addEventListener('click',function(){
     tmDelBox.classList.remove('show');
     var open=!tmMemBox.classList.contains('show');
     tmMemBox.classList.toggle('show',open);
-    if(open){tmErr.textContent='';tmInp.value=fmt(String(maxHist));tmInp.focus();tmInp.select()}
+    if(open){showSize();tmErr.textContent='';tmInp.value=fmt(String(maxHist));tmInp.focus();tmInp.select()}
   });
   tmInp.addEventListener('input',function(){
     var d=tmInp.value.replace(/\D/g,'');
@@ -770,6 +896,69 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   $('tmMemNo').addEventListener('click',function(){tmMemBox.classList.remove('show')});
   tmInp.addEventListener('keydown',function(ev){
     if(ev.key==='Enter'){ev.preventDefault();saveMem()}
+  });
+
+  /* ---------- sao lưu / khôi phục JSON ---------- */
+  function backup(){
+    var data={app:'vuquangit-calculator',version:1,exported:new Date().toISOString(),maxHist:maxHist,hist:hist};
+    var json=JSON.stringify(data,null,1),d=new Date();
+    var name='vuquangit-calculator-backup-'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())+'.json';
+    var n=hist.length;
+    closeTm();
+    function dl(){
+      try{
+        var url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+        var a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';
+        document.body.appendChild(a);a.click();
+        setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},1500);
+        toast('Đã tạo file sao lưu '+n+' dòng');
+      }catch(e){toast('Không sao lưu được')}
+    }
+    try{
+      var file=new File([json],name,{type:'application/json'});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file]}).then(function(){toast('Đã sao lưu '+n+' dòng')}).catch(function(e){if(!e||e.name!=='AbortError')dl()});
+        return;
+      }
+    }catch(e){}
+    dl();
+  }
+  function hkey(h){return (h.t||0)+'|'+h.e+'|'+h.r}
+  function restoreText(txt){
+    var data;
+    try{data=JSON.parse(txt)}catch(e){toast('File không hợp lệ');return}
+    var arr=Array.isArray(data)?data:(data&&Array.isArray(data.hist)?data.hist:null);
+    if(!arr){toast('Đây không phải file sao lưu của máy tính');return}
+    var idx={},add=0,dup=0,bad=0;
+    hist.forEach(function(h){idx[hkey(h)]=h});
+    arr.forEach(function(x){
+      if(!x||typeof x.e!=='string'||typeof x.r!=='string'||!x.e||!x.r||x.e.length>2000||x.r.length>2000){bad++;return}
+      var h={e:x.e,r:x.r};
+      if(typeof x.t==='number'&&isFinite(x.t)&&x.t>0)h.t=x.t;
+      if(typeof x.n==='string'&&x.n.trim())h.n=x.n.trim().slice(0,200);
+      var k=hkey(h);
+      if(idx[k]){dup++;if(h.n&&!idx[k].n)idx[k].n=h.n;return}
+      idx[k]=h;hist.push(h);add++;
+    });
+    hist=hist.map(function(h,i){return [h,i]}).sort(function(a,b){return ((a[0].t||0)-(b[0].t||0))||(a[1]-b[1])}).map(function(x){return x[0]});
+    var cut=Math.max(0,hist.length-maxHist);
+    if(cut)hist=hist.slice(cut);
+    save();tapeN=-1;render();
+    var msg='Khôi phục xong: thêm '+add+' dòng, bỏ qua '+dup+' dòng trùng';
+    if(bad)msg+=', '+bad+' dòng lỗi';
+    if(cut)msg+='. Đã cắt '+cut+' dòng cũ nhất do giới hạn bộ nhớ';
+    toast(msg);
+  }
+  $('tmBak').addEventListener('click',backup);
+  $('tmRes').addEventListener('click',function(){var f=$('rFile');f.value='';f.click()});
+  $('rFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    if(!f)return;
+    closeTm();
+    var rd=new FileReader();
+    rd.onload=function(){restoreText(String(rd.result))};
+    rd.onerror=function(){toast('Không đọc được file')};
+    rd.readAsText(f);
   });
   window.addEventListener('resize',render);
 
