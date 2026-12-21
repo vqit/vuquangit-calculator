@@ -1,0 +1,29 @@
+name: Lich kinh te
+on:
+  schedule:
+    - cron: '7,37 12-21 * * 1-5'
+    - cron: '23 23,0,6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: econ
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 econ/fetch.py
+      - name: Luu va dang len GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add econ.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Cap nhat lich kinh te"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
