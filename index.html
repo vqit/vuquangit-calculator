@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="cal.css">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
 :root{--blue:#3f51b5;--bar:#383838;--bg:#ececec;--line:#dcdcdc;--text:#111}
@@ -26,12 +27,18 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 <style>
 header{background:#fff;color:#111;border-bottom:1px solid #dcdcdc;padding-top:env(safe-area-inset-top);flex:none}
 .bar{height:44px;display:flex;align-items:center;padding:0 10px 0 18px;gap:18px}
-.bar h1{font-size:19px;font-weight:400;margin:0;flex:1;letter-spacing:.2px}
+.bar{padding:0 10px 0 8px;gap:8px}
+.tabs{flex:1;display:flex;align-items:center;gap:6px}
+.bar .tab{width:auto;height:36px;border-radius:0;padding:0 8px;font-size:19px;font-weight:400;color:#8a8a8a;display:block;letter-spacing:.2px}
+.bar .tab.on{color:#111;font-weight:500}
+.bar .tab:active{background:none}
 .bar button{width:36px;height:36px;display:grid;place-items:center;color:#111;border-radius:50%;-webkit-touch-callout:none}
 .bar button:active{background:rgba(0,0,0,.08)}
+#menuBtn{width:auto;padding:0 8px;border-radius:8px;font-size:19px;font-weight:600;color:#a8321f;letter-spacing:.2px}
 .chev{transition:transform .2s}
 .chev.up{transform:rotate(180deg)}
-.bar h1{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main.off{display:none}
 .tm{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;display:none}
 .tm.on{display:block}
 .tm .dim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.14)}
@@ -52,10 +59,12 @@ header{background:#fff;color:#111;border-bottom:1px solid #dcdcdc;padding-top:en
 </style>
 <header>
   <div class="bar">
-    <h1 id="title">vuquangit calculator</h1>
+    <button aria-label="Sao lưu và đồng bộ" id="menuBtn">vuquangit</button>
+    <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button></div>
     <button aria-label="Lịch sử" id="histBtn"><svg class="chev" id="chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
 </header>
+<nav id="calNav" aria-label="Điều hướng lịch"><button data-n="all">Tất cả sự kiện</button><button data-n="eco">Lịch kinh tế</button><button data-n="search" aria-label="Tìm kiếm sự kiện"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></nav>
 
 <style>
 main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;gap:8px;position:relative}
@@ -99,7 +108,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 .sci .k.small{font-size:17px}
 @media (max-height:700px){.k{height:14.4vw;font-size:28px}}
 </style>
-<main>
+<main id="vCalc">
   <div class="disp">
     <div class="tape" id="tape"></div>
     <div class="rule" id="rule"></div>
@@ -233,13 +242,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       <div class="err" id="tmErr"></div>
       <div class="acts"><button class="cn" id="tmMemNo">Hủy</button><button class="sv" id="tmMemYes">Lưu</button></div>
     </div>
-    <div class="sep"></div>
-    <button class="it" id="tmBak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Sao lưu JSON</button>
-    <button class="it" id="tmRes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Khôi phục</button>
-    <input type="file" id="rFile" accept=".json,application/json,text/plain" style="display:none">
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="lunar.js"></script>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="holidays.js"></script>
+<script src="eco.js"></script>
+<script src="cal.js"></script>
 
 <script>
 (function(){
@@ -249,7 +261,14 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   try{hist=JSON.parse(localStorage.getItem('mt_hist')||'[]')}catch(e){hist=[]}
   if(!Array.isArray(hist))hist=[];
   if(hist.length>maxHist)hist=hist.slice(-maxHist);
-  function save(){try{localStorage.setItem('mt_hist',JSON.stringify(hist.slice(-maxHist)))}catch(e){}}
+  var tomb=[];
+  try{tomb=JSON.parse(localStorage.getItem('mt_tomb')||'[]')}catch(e){tomb=[]}
+  if(!Array.isArray(tomb))tomb=[];
+  hist.forEach(function(h){if(!h.id)h.id=Core.histId(h);if(!h.u)h.u=h.t||0});
+  function save(){
+    if(tomb.length>20000)tomb=tomb.slice(-20000);
+    try{localStorage.setItem('mt_hist',JSON.stringify(hist.slice(-maxHist)));localStorage.setItem('mt_tomb',JSON.stringify(tomb))}catch(e){}
+  }
   /* bấm = onTap, bấm giữ nửa giây = onLong */
   function bindPress(el,onTap,onLong){
     var t=null,fired=false;
@@ -597,7 +616,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       try{
         var r=calc(expr);
         if(!/^[\d.]+$/.test(expr.replace(/[+−×÷^.]+$/,''))||expr!==r){
-          hist.push({e:expr,r:r,t:Date.now()});while(hist.length>maxHist)hist.shift();tapeN=-1;save();
+          var nowT=Date.now(),nh={e:expr,r:r,t:nowT,u:nowT};nh.id=Core.histId(nh);hist.push(nh);while(hist.length>maxHist)hist.shift();tapeN=-1;save();
         }
         expr=r;pos=expr.length;fresh=true;
       }catch(e){
@@ -748,7 +767,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     w.replaceChild(box,nrow);
     inp.focus();
     function done(ok){
-      if(ok){var v=inp.value.trim();if(v)h.n=v;else delete h.n;save()}
+      if(ok){var v=inp.value.trim();if(v)h.n=v;else delete h.n;h.u=Date.now();save()}
       var ne=buildEntry(h);
       if(w.parentNode)w.parentNode.replaceChild(ne,w);
     }
@@ -809,7 +828,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     delState('list');
     tm.classList.add('on');
   }
-  bindPress($('title'),function(){},openTm);
+  bindPress($('title'),function(){window.showTab('calc')},function(){if(!$('vCalc').classList.contains('off'))openTm()});
   $('tmDim').addEventListener('click',closeTm);
   /* ---------- toast ---------- */
   var toastEl=$('toast'),toastT=null;
@@ -827,7 +846,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   }
   function doDel(){
     if(!pend)return;
-    var before=hist.length;hist=hist.filter(pend);pend=null;
+    var before=hist.length,nowD=Date.now(),kept=[];hist.forEach(function(h){if(pend(h))kept.push(h);else tomb.push({id:h.id,u:nowD})});hist=kept;pend=null;
     var n=before-hist.length;
     save();tapeN=-1;renderHist();closeTm();render();
     toast('Đã xóa '+n+' dòng');
@@ -898,68 +917,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(ev.key==='Enter'){ev.preventDefault();saveMem()}
   });
 
-  /* ---------- sao lưu / khôi phục JSON ---------- */
-  function backup(){
-    var data={app:'vuquangit-calculator',version:1,exported:new Date().toISOString(),maxHist:maxHist,hist:hist};
-    var json=JSON.stringify(data,null,1),d=new Date();
-    var name='vuquangit-calculator-backup-'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())+'.json';
-    var n=hist.length;
-    closeTm();
-    function dl(){
-      try{
-        var url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-        var a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';
-        document.body.appendChild(a);a.click();
-        setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},1500);
-        toast('Đã tạo file sao lưu '+n+' dòng');
-      }catch(e){toast('Không sao lưu được')}
-    }
-    try{
-      var file=new File([json],name,{type:'application/json'});
-      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-        navigator.share({files:[file]}).then(function(){toast('Đã sao lưu '+n+' dòng')}).catch(function(e){if(!e||e.name!=='AbortError')dl()});
-        return;
-      }
-    }catch(e){}
-    dl();
-  }
-  function hkey(h){return (h.t||0)+'|'+h.e+'|'+h.r}
-  function restoreText(txt){
-    var data;
-    try{data=JSON.parse(txt)}catch(e){toast('File không hợp lệ');return}
-    var arr=Array.isArray(data)?data:(data&&Array.isArray(data.hist)?data.hist:null);
-    if(!arr){toast('Đây không phải file sao lưu của máy tính');return}
-    var idx={},add=0,dup=0,bad=0;
-    hist.forEach(function(h){idx[hkey(h)]=h});
-    arr.forEach(function(x){
-      if(!x||typeof x.e!=='string'||typeof x.r!=='string'||!x.e||!x.r||x.e.length>2000||x.r.length>2000){bad++;return}
-      var h={e:x.e,r:x.r};
-      if(typeof x.t==='number'&&isFinite(x.t)&&x.t>0)h.t=x.t;
-      if(typeof x.n==='string'&&x.n.trim())h.n=x.n.trim().slice(0,200);
-      var k=hkey(h);
-      if(idx[k]){dup++;if(h.n&&!idx[k].n)idx[k].n=h.n;return}
-      idx[k]=h;hist.push(h);add++;
-    });
-    hist=hist.map(function(h,i){return [h,i]}).sort(function(a,b){return ((a[0].t||0)-(b[0].t||0))||(a[1]-b[1])}).map(function(x){return x[0]});
-    var cut=Math.max(0,hist.length-maxHist);
-    if(cut)hist=hist.slice(cut);
-    save();tapeN=-1;render();
-    var msg='Khôi phục xong: thêm '+add+' dòng, bỏ qua '+dup+' dòng trùng';
-    if(bad)msg+=', '+bad+' dòng lỗi';
-    if(cut)msg+='. Đã cắt '+cut+' dòng cũ nhất do giới hạn bộ nhớ';
-    toast(msg);
-  }
-  $('tmBak').addEventListener('click',backup);
-  $('tmRes').addEventListener('click',function(){var f=$('rFile');f.value='';f.click()});
-  $('rFile').addEventListener('change',function(){
-    var f=this.files&&this.files[0];
-    if(!f)return;
-    closeTm();
-    var rd=new FileReader();
-    rd.onload=function(){restoreText(String(rd.result))};
-    rd.onerror=function(){toast('Không đọc được file')};
-    rd.readAsText(f);
-  });
   window.addEventListener('resize',render);
 
 
@@ -981,7 +938,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   }
   var KMAP={'*':'×','x':'×','X':'×','/':'÷','-':'−','+':'+','^':'^','%':'%','!':'!','(':'(',')':')',',':',','.':',','=':'=','Enter':'=','Escape':'C','Delete':'DEL','Backspace':'BS'};
   document.addEventListener('keydown',function(ev){
-    if(ev.target&&/^(INPUT|TEXTAREA)$/.test(ev.target.tagName))return;
+    if(ev.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))return;
+    if($('vCalc').classList.contains('off')||$('bk').classList.contains('on'))return;
     if(tm.classList.contains('on')||histEl.classList.contains('on')){
       if(ev.key==='Escape'){closeTm();closeHistScreen()}
       return;
@@ -1006,7 +964,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(r!=='keep')render();
   });
   document.addEventListener('paste',function(ev){
-    if(ev.target&&/^(INPUT|TEXTAREA)$/.test(ev.target.tagName))return;
+    if(ev.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))return;
+    if($('vCalc').classList.contains('off')||$('bk').classList.contains('on'))return;
     if(tm.classList.contains('on')||histEl.classList.contains('on'))return;
     var cd=ev.clipboardData||window.clipboardData;
     var t=cd?cd.getData('text'):'';
@@ -1035,8 +994,67 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   document.addEventListener('visibilitychange',lock);
   document.addEventListener('pointerdown',lock);
 
+  window.MT={
+    snapshot:function(){return {hist:hist,tomb:tomb,maxHist:maxHist}},
+    apply:function(o){
+      hist=o.hist;tomb=o.tomb;
+      if(hist.length>maxHist)hist=hist.slice(-maxHist);
+      save();tapeN=-1;
+      if(histEl.classList.contains('on'))renderHist();
+      render();
+    }
+  };
   render();
 
+})();
+</script>
+
+<section id="vCal"><div class="cs" id="calS"></div><button class="fab" id="calFab">+ Thêm sự kiện</button></section>
+<div class="ov" id="ovA"></div>
+<div class="ov" id="ovB"></div>
+<div class="tm" id="bk">
+  <div class="dim" id="bkDim"></div>
+  <div class="card">
+    <div class="bp show" id="bkMain">
+      <div class="bkh">Sao lưu</div>
+      <button class="it" id="bkSync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18H7z"/></svg>Đồng bộ Google Drive</button>
+      <div class="bkst" id="bkSt"></div>
+      <div class="sep"></div>
+      <button class="it" id="bkExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Xuất JSON</button>
+      <button class="it" id="bkImpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Nhập JSON</button>
+    </div>
+    <div class="bp" id="bkImp">
+      <div class="bkh">Nhập JSON</div>
+      <div class="bkt" id="bkImpT"></div>
+      <div class="bkd" id="bkMergeD"></div>
+      <div class="bkd" id="bkReplD"></div>
+      <div class="acts"><button class="cn" id="bkImpNo">Hủy</button><button class="sv" id="bkMerge">Gộp</button><button class="dg" id="bkRepl">Thay thế</button></div>
+    </div>
+    <div class="bp" id="bkConf">
+      <div class="bkh" style="color:#c62828">Cảnh báo</div>
+      <div class="bkt" id="bkConfT"></div>
+      <div class="acts"><button class="cn" id="bkConfNo">Quay lại</button><button class="dg" id="bkConfYes">Thay thế</button></div>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain" style="display:none">
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  VQ.load();VQ.seedHolidays();VQ.bind();CAL.init();
+  window.showTab=function(t){
+    var cal=t==='cal';
+    $('vCalc').classList.toggle('off',cal);
+    $('vCal').classList.toggle('on',cal);
+    $('title').classList.toggle('on',!cal);$('tabCal').classList.toggle('on',cal);
+    $('histBtn').style.visibility=cal?'hidden':'visible';
+    $('hist').classList.remove('on');$('tm').classList.remove('on');
+    $('calNav').style.display=cal?'flex':'none';
+    if(cal)CAL.open();else CAL.closeOverlays();
+  };
+  $('tabCal').addEventListener('click',function(){window.showTab('cal')});
+  $('menuBtn').addEventListener('click',function(){VQ.openMenu()});
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 })();
 </script>
 <script>
