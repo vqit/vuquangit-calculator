@@ -1,12 +1,18 @@
 # vuquangit calculator v3 (Máy tính + Lịch)
 
 Một app PWA duy nhất. Mặc định mở vào Máy tính; bấm "Lịch" trên thanh tiêu đề để sang Lịch (mở thẳng "Tất cả sự kiện").
-Chữ đỏ "vuquangit" ở góc trái mở mục Sao lưu (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
+Nút ba gạch ở góc trái mở mục Sao lưu (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
 Trong Lịch có thanh điều hướng luôn ở trên cùng: Tất cả sự kiện, tìm kiếm (hiện ô tìm sự kiện, mặc định ẩn).
 Bấm giữ hoặc bấm đúp vào chữ "Tháng .." giữa hai nút < > để chọn ngày/tháng/năm chạy đến. Nút "+ Thêm sự kiện" chỉ có ở màn Tất cả sự kiện (mặc định lọc "Của tôi", còn Tất cả / Ngày lễ).
 Chữ "Lịch (n)" trên thanh tiêu đề: (n) đỏ nhấp nháy khi có n sự kiện đang trong thời gian nhắc trước (hoặc tới ngày sự kiện) mà chưa bấm hoàn thành; hết ngày sự kiện thì tắt. Nút tròn ở mỗi dòng sự kiện (trên cây bút) = đã hoàn thành kỳ này, chỉ bấm được khi đã tới ngày nhắc hoặc ngày sự kiện, bấm lần nữa để bỏ.
 
+## Tab Scan
+
+Chụp (Máy ảnh) hoặc chọn nhiều ảnh, kéo thả đổi vị trí, cắt 4 góc, chọn bộ lọc, tạo PDF. Xử lý hoàn toàn trên máy, không đồng bộ Drive, không nằm trong file JSON sao lưu. Chỉ giữ 1 file cuối. Bấm vào file để mở, bấm giữ (máy tính: chuột phải) để xoá.
+
 ## Các file
+
+- `scan.js`, `scanimg.js`, `scan.css`: tab Scan
 
 - `index.html`: giao diện, máy tính, khởi động
 - `cal.js`, `cal.css`: màn hình Lịch

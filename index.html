@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="cal.css">
+<link rel="stylesheet" href="scan.css">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
 :root{--blue:#3f51b5;--bar:#383838;--bg:#ececec;--line:#dcdcdc;--text:#111}
@@ -34,7 +35,8 @@ header{background:#fff;color:#111;border-bottom:1px solid #dcdcdc;padding-top:en
 .bar .tab:active{background:none}
 .bar button{width:36px;height:36px;display:grid;place-items:center;color:#111;border-radius:50%;-webkit-touch-callout:none}
 .bar button:active{background:rgba(0,0,0,.08)}
-#menuBtn{width:auto;padding:0 8px;border-radius:8px;font-size:19px;font-weight:600;color:#a8321f;letter-spacing:.2px}
+#menuBtn{border-radius:8px}
+.copy{padding:10px 16px 8px;border-top:1px solid #eee;text-align:center;font-size:13px;color:#ff1a1a}
 .chev{transition:transform .2s}
 .chev.up{transform:rotate(180deg)}
 .tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -59,8 +61,8 @@ main.off{display:none}
 </style>
 <header>
   <div class="bar">
-    <button aria-label="Sao lưu và đồng bộ" id="menuBtn">vuquangit</button>
-    <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button></div>
+    <button aria-label="Sao lưu và đồng bộ" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button><button id="tabScan" class="tab">Scan</button></div>
     <button aria-label="Lịch sử" id="histBtn"><svg class="chev" id="chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
 </header>
@@ -252,6 +254,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 <script src="holidays.js"></script>
 <script src="eco.js"></script>
 <script src="cal.js"></script>
+<script src="scanimg.js"></script>
 
 <script>
 (function(){
@@ -1009,6 +1012,64 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 })();
 </script>
 
+<div id="scan">
+<section id="s_home" class="on">
+  <main>
+    <div id="s_last" hidden>
+      <button id="s_openLast"><img id="s_lastThumb" alt=""><span><b id="s_lastName"></b><br><small id="s_lastInfo"></small></span></button>
+      <button class="share" aria-label="Chia sẻ"></button>
+    </div>
+    <p id="s_empty">Chưa có file nào.</p>
+  </main>
+  <footer><button class="pri" data-add="cam">Máy ảnh</button><button class="sec" data-add="lib">Chọn ảnh từ thư viện</button></footer>
+</section>
+
+<section id="s_camera" class="dark">
+  <header><button id="s_camCancel">Huỷ</button><span id="s_camCount"></span><span></span></header>
+  <main><video id="s_video" playsinline muted autoplay></video></main>
+  <footer class="camBar"><img id="s_camThumb" alt=""><button id="s_shoot" aria-label="Chụp"></button><button id="s_camDone" class="pri">Xong</button></footer>
+</section>
+
+<section id="s_arrange">
+  <header><button data-home>‹ Huỷ</button><b>Sắp xếp trang</b><span id="s_arrCount"></span></header>
+  <main><p class="hint">Giữ và kéo ảnh để đổi vị trí. Bấm × để bỏ.</p><div id="s_grid"></div></main>
+  <footer><button class="sec" data-add="more">+ Thêm trang</button><button class="pri" id="s_arrNext">Tiếp</button></footer>
+</section>
+
+<section id="s_crop">
+  <header><button id="s_cropBack">‹ Quay lại</button><b>Cắt &amp; nắn thẳng</b><span id="s_cropNum"></span></header>
+  <main class="stage"><div id="s_cropWrap"><canvas id="s_cropCv"></canvas><svg id="s_cropSvg"><polygon/></svg><i></i><i></i><i></i><i></i></div></main>
+  <footer class="row3"><button class="sec" id="s_rotate">Xoay</button><button class="sec" id="s_auto">Tự nhận</button><button class="pri" id="s_cropNext">Tiếp</button></footer>
+</section>
+
+<section id="s_filter">
+  <header><button id="s_filterBack">‹ Quay lại</button><b>Bộ lọc</b><span id="s_fNum"></span></header>
+  <div id="s_thumbs"></div>
+  <main class="stage"><canvas id="s_preview"></canvas><button id="s_prev" aria-label="Trang trước">‹</button><button id="s_next" aria-label="Trang sau">›</button></main>
+  <footer>
+    <div class="seg" id="s_filters"><button data-f="orig">Màu gốc</button><button data-f="clear">Màu rõ nét</button><button data-f="bw">Đen trắng</button></div>
+    <label class="sw">Áp dụng cho tất cả các trang<input type="checkbox" id="s_all" checked role="switch"></label>
+    <div class="two"><button class="sec" data-add="more">+ Thêm trang</button><button class="pri" id="s_done">Xong</button></div>
+  </footer>
+</section>
+
+<section id="s_export">
+  <header><button id="s_expBack">‹ Quay lại</button><b>Tạo PDF</b><span id="s_expNum"></span></header>
+  <main><div id="s_expThumbs"></div><p class="cap">CHẤT LƯỢNG</p><div id="s_quality"></div></main>
+  <footer><button class="pri" id="s_make">Tạo PDF</button></footer>
+</section>
+
+<section id="s_viewer">
+  <header><button data-home>‹ Quay lại</button><b id="s_vName"></b><button class="share" aria-label="Chia sẻ"></button></header>
+  <main id="s_pages"></main>
+</section>
+
+<div id="s_del" hidden><div><p id="s_delMsg"></p><button class="sec danger" id="s_delAsk">Xoá file</button><button class="pri redbg" id="s_delYes" hidden>Xoá</button><button id="s_delNo">Huỷ</button></div></div>
+<div id="s_add" hidden><div><button class="pri" data-src="cam">Máy ảnh</button><button class="sec" data-src="lib">Chọn ảnh từ thư viện</button><button id="s_addCancel">Huỷ</button></div></div>
+<div id="s_busy" hidden><span>Đang xử lý…</span></div>
+<input id="s_libInput" type="file" accept="image/*" multiple hidden>
+<input id="s_camInput" type="file" accept="image/*" capture="environment" hidden>
+</div>
 <section id="vCal"><div class="cs" id="calS"></div><button class="fab" id="calFab">+ Thêm sự kiện</button></section>
 <div class="ov" id="ovA"></div>
 <div class="ov" id="ovB"></div>
@@ -1022,6 +1083,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       <div class="sep"></div>
       <button class="it" id="bkExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Xuất JSON</button>
       <button class="it" id="bkImpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Nhập JSON</button>
+      <div class="copy">© vuquangit</div>
     </div>
     <div class="bp" id="bkImp">
       <div class="bkh">Nhập JSON</div>
@@ -1043,20 +1105,23 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   var $=function(i){return document.getElementById(i)};
   VQ.load();VQ.seedHolidays();VQ.bind();CAL.init();
   window.showTab=function(t){
-    var cal=t==='cal';
-    $('vCalc').classList.toggle('off',cal);
+    var cal=t==='cal',scan=t==='scan';
+    $('vCalc').classList.toggle('off',cal||scan);
+    $('scan').classList.toggle('on',scan);$('tabScan').classList.toggle('on',scan);
     $('vCal').classList.toggle('on',cal);
-    $('title').classList.toggle('on',!cal);$('tabCal').classList.toggle('on',cal);
-    $('histBtn').style.visibility=cal?'hidden':'visible';
+    $('title').classList.toggle('on',!cal&&!scan);$('tabCal').classList.toggle('on',cal);
+    $('histBtn').style.visibility=cal||scan?'hidden':'visible';
     $('hist').classList.remove('on');$('tm').classList.remove('on');
     $('calNav').style.display=cal?'flex':'none';
     if(cal)CAL.open();else CAL.closeOverlays();
   };
   $('tabCal').addEventListener('click',function(){window.showTab('cal')});
+  $('tabScan').addEventListener('click',function(){window.showTab('scan')});
   $('menuBtn').addEventListener('click',function(){VQ.openMenu()});
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 })();
 </script>
+<script src="scan.js"></script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
