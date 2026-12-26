@@ -30,13 +30,13 @@ header{background:#fff;color:#111;border-bottom:1px solid #dcdcdc;padding-top:en
 .bar{height:44px;display:flex;align-items:center;padding:0 10px 0 18px;gap:18px}
 .bar{padding:0 10px 0 8px;gap:8px}
 .tabs{flex:1;display:flex;align-items:center;gap:6px}
-.bar .tab{width:auto;height:36px;border-radius:0;padding:0 8px;font-size:19px;font-weight:400;color:#8a8a8a;display:block;letter-spacing:.2px}
+.bar .tab{width:auto;height:36px;border-radius:0;padding:0 8px;font-size:23px;font-weight:400;color:#8a8a8a;display:block;letter-spacing:.2px}
 .bar .tab.on{color:#111;font-weight:500}
 .bar .tab:active{background:none}
 .bar button{width:36px;height:36px;display:grid;place-items:center;color:#111;border-radius:50%;-webkit-touch-callout:none}
 .bar button:active{background:rgba(0,0,0,.08)}
 #menuBtn{border-radius:8px}
-.copy{padding:10px 16px 8px;border-top:1px solid #eee;text-align:center;font-size:13px;color:#ff1a1a}
+.copy{padding:10px 16px 8px;border-top:1px solid #eee;text-align:center;font-size:21px;font-weight:600;color:#ff1a1a}
 .chev{transition:transform .2s}
 .chev.up{transform:rotate(180deg)}
 .tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1062,9 +1062,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 <section id="s_viewer">
   <header><button data-home>‹ Quay lại</button><b id="s_vName"></b><button class="share" aria-label="Chia sẻ"></button></header>
   <main id="s_pages"></main>
+  <footer class="zoomBar"><button id="s_zOut" aria-label="Thu nhỏ">−</button><button id="s_zVal" aria-label="Về cỡ ban đầu">100%</button><button id="s_zIn" aria-label="Phóng to">+</button></footer>
 </section>
 
-<div id="s_del" hidden><div><p id="s_delMsg"></p><button class="sec danger" id="s_delAsk">Xoá file</button><button class="pri redbg" id="s_delYes" hidden>Xoá</button><button id="s_delNo">Huỷ</button></div></div>
+<div id="s_del" hidden><div><p id="s_delMsg"></p><button class="sec danger" id="s_delAsk">Xoá file</button><button class="sec" id="s_ren">Đổi tên</button><div id="s_renBox" hidden><input id="s_renInput" type="text" aria-label="Tên file mới" autocomplete="off" enterkeyhint="done"><button class="pri" id="s_renSave">Lưu tên</button></div><button class="pri redbg" id="s_delYes" hidden>Xoá</button><button id="s_delNo">Huỷ</button></div></div>
 <div id="s_add" hidden><div><button class="pri" data-src="cam">Máy ảnh</button><button class="sec" data-src="lib">Chọn ảnh từ thư viện</button><button id="s_addCancel">Huỷ</button></div></div>
 <div id="s_busy" hidden><span>Đang xử lý…</span></div>
 <input id="s_libInput" type="file" accept="image/*" multiple hidden>

@@ -8,7 +8,7 @@ Chữ "Lịch (n)" trên thanh tiêu đề: (n) đỏ nhấp nháy khi có n s�
 
 ## Tab Scan
 
-Chụp (Máy ảnh) hoặc chọn nhiều ảnh, kéo thả đổi vị trí, cắt 4 góc, chọn bộ lọc, tạo PDF. Xử lý hoàn toàn trên máy, không đồng bộ Drive, không nằm trong file JSON sao lưu. Chỉ giữ 1 file cuối. Bấm vào file để mở, bấm giữ (máy tính: chuột phải) để xoá.
+Chụp (Máy ảnh) hoặc chọn nhiều ảnh, kéo thả đổi vị trí, cắt 4 góc, chọn bộ lọc, tạo PDF. Xử lý hoàn toàn trên máy, không đồng bộ Drive, không nằm trong file JSON sao lưu. Chỉ giữ 1 file cuối. Bấm vào file để mở, bấm giữ (máy tính: chuột phải) để đổi tên hoặc xoá. Khi xem: chụm 2 ngón, bấm đúp hoặc nút − + để phóng to (tối đa 500%).
 
 ## Các file
 

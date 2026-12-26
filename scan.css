@@ -91,6 +91,16 @@ small,.hint,.cap,#s_empty{color:#5f6368;font-size:14px}
 #s_delMsg{margin:0;text-align:center;overflow-wrap:anywhere}
 #scan .sec.danger{color:#c62828}
 #scan .pri.redbg{background:#c62828}
+#s_renBox{display:flex;flex-direction:column;gap:10px}
+#s_renInput{font:inherit;font-size:18px;min-height:48px;padding:0 12px;border:2px solid #0b57d0;border-radius:12px;background:#fff;color:#1b1c1f;-webkit-user-select:text;user-select:text}
+#s_del.renaming{align-items:flex-start}
+#s_del.renaming>div{border-radius:0 0 20px 20px;padding-top:calc(16px + env(safe-area-inset-top))}
+#scan #s_pages{--z:1;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+#scan #s_pages img{width:calc(min(100%,800px) * var(--z));max-width:none}
+#scan .zoomBar{flex-direction:row;justify-content:center;align-items:center;gap:16px;padding:6px 20px calc(8px + env(safe-area-inset-bottom))}
+#scan .zoomBar button{min-width:56px;font-size:24px;border:1px solid #c9cdd6;border-radius:14px}
+#scan #s_zVal{min-width:88px;font-size:17px}
 @media(min-width:900px){#scan section#s_home{left:0;right:0}}
 .bar .tab{white-space:nowrap}
-@media(max-width:420px){header .bar{padding:0 4px;gap:4px}header .bar .tab{font-size:18px;padding:0 6px}header .tabs{gap:2px}header .bar #histBtn{width:32px}}
+@media(max-width:420px){header .bar{padding:0 4px;gap:4px}header .bar .tab{font-size:22px;padding:0 6px}header .tabs{gap:2px}header .bar #histBtn{width:32px}}
+@media(max-width:340px){header .bar .tab{font-size:20px;padding:0 4px}}
