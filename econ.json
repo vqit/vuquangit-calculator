@@ -1,6 +1,6 @@
 {
  "from": "2026-12-20",
- "to": "2026-12-26",
+ "to": "2027-01-02",
  "events": [
   {
    "time": "2026-12-23T13:30:00Z",
@@ -15,7 +15,14 @@
    "forecast": "4.3%",
    "previous": "4.3%",
    "actual": ""
+  },
+  {
+   "time": "2026-12-30T19:00:00Z",
+   "title": "FOMC Meeting Minutes",
+   "forecast": "",
+   "previous": "",
+   "actual": ""
   }
  ],
- "updated": "2026-12-27T02:41:08Z"
+ "updated": "2026-12-27T13:39:26Z"
 }
