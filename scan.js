@@ -45,49 +45,30 @@ function renderHome() {
 function openViewer() {
   $('#s_pages').querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
   $('#s_pages').replaceChildren(...last.images.map((b, i) => Object.assign(new Image(), { src: URL.createObjectURL(b), alt: 'Trang ' + (i + 1) })));
-  $('#s_vName').textContent = last.name; show('viewer');
-  setZoom(1); $('#s_pages').scrollTo(0, 0);
+  $('#s_vName').textContent = last.name; show('viewer'); setZoom(1); $('#s_pages').scrollTo(0, 0);
 }
-/* phóng to tài liệu: 2 ngón, bấm đúp, nút − +, Ctrl + lăn chuột. (mx,my) là điểm giữ nguyên trên màn hình */
-let zoom = 1;
-function setZoom(z, mx, my) {
-  const box = $('#s_pages'), r = box.getBoundingClientRect();
+/* xem file: chụm 2 ngón hoặc chạm 2 lần để phóng to (máy tính: bấm đúp, Ctrl + lăn chuột) */
+let zoom = 1, pinch = null, tapAt = 0;
+function setZoom(z, cx, cy) {
+  const box = $('#s_pages'), r = box.getBoundingClientRect(), mx = (cx ?? r.left + r.width / 2) - r.left, my = (cy ?? r.top + r.height / 2) - r.top;
   z = Math.min(5, Math.max(1, z));
-  const x = mx === undefined ? box.clientWidth / 2 : mx - r.left, y = my === undefined ? box.clientHeight / 2 : my - r.top;
-  const cx = (box.scrollLeft + x) / zoom, cy = (box.scrollTop + y) / zoom;
-  zoom = z; box.style.setProperty('--z', z);
-  box.scrollLeft = cx * z - x; box.scrollTop = cy * z - y;
-  $('#s_zVal').textContent = Math.round(z * 100) + '%';
+  const k = z / zoom, left = (box.scrollLeft + mx) * k - mx, top = (box.scrollTop + my) * k - my;
+  zoom = z; box.style.setProperty('--z', z); box.scrollLeft = left; box.scrollTop = top;
 }
-function initZoom() {
+const spread = t => ({ d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+{
   const box = $('#s_pages');
-  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  let d0 = 0, z0 = 1, tapT = 0, tapX = 0, tapY = 0, down = null;
-  box.addEventListener('touchstart', e => {
-    if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoom; down = null; tapT = 0; e.preventDefault(); }
-    else down = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: false });
+  box.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch = { ...spread(e.touches), z: zoom }; tapAt = 0; } }, { passive: true });
   box.addEventListener('touchmove', e => {
-    if (e.touches.length !== 2 || !d0) return;
-    e.preventDefault();
-    const t = e.touches;
-    setZoom(z0 * dist(t) / d0, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault(); const s = spread(e.touches); setZoom(pinch.z * s.d / pinch.d, s.x, s.y);
   }, { passive: false });
-  box.addEventListener('touchend', e => {
-    if (e.touches.length < 2) d0 = 0;
-    if (!down || e.touches.length) return;
-    const p = e.changedTouches[0], now = Date.now();
-    if (Math.hypot(p.clientX - down.x, p.clientY - down.y) > 10) { tapT = 0; return; }
-    if (now - tapT < 300 && Math.hypot(p.clientX - tapX, p.clientY - tapY) < 30) { e.preventDefault(); tapT = 0; setZoom(zoom > 1 ? 1 : 2.5, p.clientX, p.clientY); }
-    else { tapT = now; tapX = p.clientX; tapY = p.clientY; }
-  }, { passive: false });
-  box.addEventListener('dblclick', e => setZoom(zoom > 1 ? 1 : 2.5, e.clientX, e.clientY));
-  box.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY / 200), e.clientX, e.clientY); }, { passive: false });
-  /* chặn Safari phóng cả trang khi đang chụm trong màn xem */
-  ['gesturestart', 'gesturechange'].forEach(n => box.addEventListener(n, e => e.preventDefault()));
-  $('#s_zIn').onclick = () => setZoom(zoom * 1.5);
-  $('#s_zOut').onclick = () => setZoom(zoom / 1.5);
-  $('#s_zVal').onclick = () => setZoom(1);
+  box.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
+  box.addEventListener('gesturestart', e => e.preventDefault());
+  box.addEventListener('click', e => {
+    if (e.timeStamp - tapAt < 320) { setZoom(zoom > 1.05 ? 1 : 2.5, e.clientX, e.clientY); tapAt = 0; } else tapAt = e.timeStamp;
+  });
+  box.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY / 200), e.clientX, e.clientY); } }, { passive: false });
 }
 async function share() {
   const file = new File([last.pdf], last.name, { type: 'application/pdf' });
@@ -297,12 +278,11 @@ $('#s_done').onclick = () => {
 };
 $('#s_expBack').onclick = () => { estimateRun++; renderFilter(); };
 $('#s_make').onclick = makePdf;
-initZoom();
-/* bấm = mở file; bấm giữ (hoặc chuột phải) = đổi tên hoặc xoá */
+/* bấm = mở file; bấm giữ (hoặc chuột phải) = xoá, có xác nhận */
 let holdT = null, held = false, x0 = 0, y0 = 0;
 const askDelete = () => {
   held = true; clearTimeout(holdT);
-  $('#s_delMsg').textContent = last.name; $('#s_delAsk').hidden = false; $('#s_delYes').hidden = true; $('#s_ren').hidden = false; $('#s_renBox').hidden = true; $('#s_del').classList.remove('renaming'); $('#s_del').hidden = false;
+  $('#s_delMsg').textContent = last.name; $('#s_delAsk').hidden = $('#s_renAsk').hidden = false; $('#s_delYes').hidden = $('#s_renIn').hidden = $('#s_renOk').hidden = true; $('#s_del').classList.remove('top'); $('#s_del').hidden = false;
 };
 const openBtn = $('#s_openLast');
 openBtn.onpointerdown = e => { held = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(holdT); if (e.button === 0) holdT = setTimeout(askDelete, 550); };
@@ -313,24 +293,24 @@ openBtn.onclick = () => { if (!held) openViewer(); held = false; };
 /* vừa hiện bảng thì bỏ qua cú nhả tay đầu tiên */
 let armed = false;
 $('#s_del').onpointerdown = () => armed = true;
-const closeDel = () => { $('#s_renInput').blur(); $('#s_del').hidden = true; armed = false; };
-$('#s_ren').onclick = () => {
-  $('#s_ren').hidden = $('#s_delAsk').hidden = true; $('#s_renBox').hidden = false; $('#s_del').classList.add('renaming');
-  $('#s_delMsg').textContent = 'Đổi tên file';
-  const i = $('#s_renInput'); i.value = last.name.replace(/\.pdf$/i, ''); i.focus(); i.setSelectionRange(0, i.value.length);
+const closeDel = () => { $('#s_del').hidden = true; armed = false; };
+$('#s_del').onclick = e => { if (armed && e.target.id === 's_del') closeDel(); };
+$('#s_delNo').onclick = closeDel;
+$('#s_delAsk').onclick = () => { $('#s_delMsg').textContent = `Xoá "${last.name}"? Không khôi phục lại được.`; $('#s_delAsk').hidden = $('#s_renAsk').hidden = true; $('#s_delYes').hidden = false; };
+/* đổi tên: hộp nằm phía trên để bàn phím không che */
+$('#s_renAsk').onclick = () => {
+  $('#s_delMsg').textContent = 'Tên mới'; $('#s_delAsk').hidden = $('#s_renAsk').hidden = true;
+  $('#s_renIn').hidden = $('#s_renOk').hidden = false; $('#s_del').classList.add('top');
+  const i = $('#s_renIn'); i.value = last.name.replace(/\.pdf$/i, ''); i.focus(); i.select();
 };
-const saveName = async () => {
-  const base = $('#s_renInput').value.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\.pdf$/i, '').trim().slice(0, 100);
-  if (!base) { $('#s_delMsg').textContent = 'Hãy nhập tên file'; return; }
+$('#s_renOk').onclick = async () => {
+  const base = $('#s_renIn').value.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\.pdf$/i, '').trim();
+  if (!base) { $('#s_renIn').focus(); return; }
   const next = { ...last, name: base + '.pdf' };
   try { await store('readwrite', s => s.put(next, 'last')); } catch { alert('Chưa đổi được tên, thử lại.'); return; }
   last = next; closeDel(); renderHome();
 };
-$('#s_renSave').onclick = saveName;
-$('#s_renInput').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveName(); } };
-$('#s_del').onclick = e => { if (armed && e.target.id === 's_del') closeDel(); };
-$('#s_delNo').onclick = closeDel;
-$('#s_delAsk').onclick = () => { $('#s_ren').hidden = true; $('#s_delMsg').textContent = `Xoá "${last.name}"? Không khôi phục lại được.`; $('#s_delAsk').hidden = true; $('#s_delYes').hidden = false; };
+$('#s_renIn').onkeydown = e => { if (e.key === 'Enter') $('#s_renOk').click(); };
 $('#s_delYes').onclick = async () => {
   try { await store('readwrite', s => s.delete('last')); } catch { alert('Chưa xoá được, thử lại.'); return; }
   last = null; closeDel(); renderHome();

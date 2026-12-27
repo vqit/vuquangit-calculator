@@ -30,13 +30,17 @@ header{background:#fff;color:#111;border-bottom:1px solid #dcdcdc;padding-top:en
 .bar{height:44px;display:flex;align-items:center;padding:0 10px 0 18px;gap:18px}
 .bar{padding:0 10px 0 8px;gap:8px}
 .tabs{flex:1;display:flex;align-items:center;gap:6px}
-.bar .tab{width:auto;height:36px;border-radius:0;padding:0 8px;font-size:23px;font-weight:400;color:#8a8a8a;display:block;letter-spacing:.2px}
+.bar .tab{width:auto;height:36px;border-radius:0;padding:0 8px;font-size:19px;font-weight:400;color:#8a8a8a;display:block;letter-spacing:.2px}
 .bar .tab.on{color:#111;font-weight:500}
 .bar .tab:active{background:none}
 .bar button{width:36px;height:36px;display:grid;place-items:center;color:#111;border-radius:50%;-webkit-touch-callout:none}
 .bar button:active{background:rgba(0,0,0,.08)}
 #menuBtn{border-radius:8px}
-.copy{padding:10px 16px 8px;border-top:1px solid #eee;text-align:center;font-size:21px;font-weight:600;color:#ff1a1a}
+.copy{padding:10px 16px 8px;border-top:1px solid #eee;text-align:left;font-size:19px;font-weight:400;color:#ff1a1a}
+#bkGroup .it{padding-left:36px}
+#bkGroup .bkst{padding-left:36px}
+#bkToggle .arr{margin-left:auto;font-size:22px;color:#888}
+#bkToggle[aria-expanded=true] .arr{transform:rotate(90deg)}
 .chev{transition:transform .2s}
 .chev.up{transform:rotate(180deg)}
 .tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -61,8 +65,8 @@ main.off{display:none}
 </style>
 <header>
   <div class="bar">
-    <button aria-label="Sao lưu và đồng bộ" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button><button id="tabScan" class="tab">Scan</button></div>
+    <button aria-label="Menu" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button></div>
     <button aria-label="Lịch sử" id="histBtn"><svg class="chev" id="chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
 </header>
@@ -1062,10 +1066,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 <section id="s_viewer">
   <header><button data-home>‹ Quay lại</button><b id="s_vName"></b><button class="share" aria-label="Chia sẻ"></button></header>
   <main id="s_pages"></main>
-  <footer class="zoomBar"><button id="s_zOut" aria-label="Thu nhỏ">−</button><button id="s_zVal" aria-label="Về cỡ ban đầu">100%</button><button id="s_zIn" aria-label="Phóng to">+</button></footer>
 </section>
 
-<div id="s_del" hidden><div><p id="s_delMsg"></p><button class="sec danger" id="s_delAsk">Xoá file</button><button class="sec" id="s_ren">Đổi tên</button><div id="s_renBox" hidden><input id="s_renInput" type="text" aria-label="Tên file mới" autocomplete="off" enterkeyhint="done"><button class="pri" id="s_renSave">Lưu tên</button></div><button class="pri redbg" id="s_delYes" hidden>Xoá</button><button id="s_delNo">Huỷ</button></div></div>
+<div id="s_del" hidden><div><p id="s_delMsg"></p><input id="s_renIn" type="text" aria-label="Tên file mới" maxlength="80" autocomplete="off" hidden><button class="sec" id="s_renAsk">Đổi tên</button><button class="pri" id="s_renOk" hidden>Lưu tên</button><button class="sec danger" id="s_delAsk">Xoá file</button><button class="pri redbg" id="s_delYes" hidden>Xoá</button><button id="s_delNo">Huỷ</button></div></div>
 <div id="s_add" hidden><div><button class="pri" data-src="cam">Máy ảnh</button><button class="sec" data-src="lib">Chọn ảnh từ thư viện</button><button id="s_addCancel">Huỷ</button></div></div>
 <div id="s_busy" hidden><span>Đang xử lý…</span></div>
 <input id="s_libInput" type="file" accept="image/*" multiple hidden>
@@ -1078,12 +1081,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   <div class="dim" id="bkDim"></div>
   <div class="card">
     <div class="bp show" id="bkMain">
-      <div class="bkh">Sao lưu</div>
+      <button class="it" id="mScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button>
+      <div class="sep"></div>
+      <button class="it" id="bkToggle" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2"/></svg>Sao lưu, khôi phục<span class="arr" aria-hidden="true">›</span></button>
+      <div id="bkGroup" hidden>
       <button class="it" id="bkSync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18H7z"/></svg>Đồng bộ Google Drive</button>
       <div class="bkst" id="bkSt"></div>
       <div class="sep"></div>
       <button class="it" id="bkExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Xuất JSON</button>
       <button class="it" id="bkImpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Nhập JSON</button>
+      </div>
       <div class="copy">© vuquangit</div>
     </div>
     <div class="bp" id="bkImp">
@@ -1108,7 +1115,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   window.showTab=function(t){
     var cal=t==='cal',scan=t==='scan';
     $('vCalc').classList.toggle('off',cal||scan);
-    $('scan').classList.toggle('on',scan);$('tabScan').classList.toggle('on',scan);
+    $('scan').classList.toggle('on',scan);
     $('vCal').classList.toggle('on',cal);
     $('title').classList.toggle('on',!cal&&!scan);$('tabCal').classList.toggle('on',cal);
     $('histBtn').style.visibility=cal||scan?'hidden':'visible';
@@ -1117,8 +1124,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     if(cal)CAL.open();else CAL.closeOverlays();
   };
   $('tabCal').addEventListener('click',function(){window.showTab('cal')});
-  $('tabScan').addEventListener('click',function(){window.showTab('scan')});
-  $('menuBtn').addEventListener('click',function(){VQ.openMenu()});
+  $('menuBtn').addEventListener('click',function(){bkGroup(false);VQ.openMenu()});
+  function bkGroup(open){$('bkGroup').hidden=!open;$('bkToggle').setAttribute('aria-expanded',open)}
+  $('bkToggle').addEventListener('click',function(){bkGroup($('bkGroup').hidden)});
+  $('mScan').addEventListener('click',function(){$('bk').classList.remove('on');window.showTab('scan')});
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 })();
 </script>
