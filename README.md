@@ -6,6 +6,8 @@ Trong Lịch có thanh điều hướng luôn ở trên cùng: Tất cả sự k
 Bấm giữ hoặc bấm đúp vào chữ "Tháng .." giữa hai nút < > để chọn ngày/tháng/năm chạy đến. Nút "+ Thêm sự kiện" chỉ có ở màn Tất cả sự kiện (mặc định lọc "Của tôi", còn Tất cả / Ngày lễ).
 Chữ "Lịch (n)" trên thanh tiêu đề: (n) đỏ nhấp nháy khi có n sự kiện đang trong thời gian nhắc trước (hoặc tới ngày sự kiện) mà chưa bấm hoàn thành; hết ngày sự kiện thì tắt. Nút tròn ở mỗi dòng sự kiện (trên cây bút) = đã hoàn thành kỳ này, chỉ bấm được khi đã tới ngày nhắc hoặc ngày sự kiện, bấm lần nữa để bỏ.
 
+Máy tính: góc trái ô kết quả có nút "Paste" (dán số đã copy, bỏ dấu phân nhóm, khoảng cách, chữ; giữ dấu thập phân; trùng với số vừa dán thì không dán thêm) và "Copy" (copy kết quả).
+
 ## Scan (mở từ menu)
 
 Chụp (Máy ảnh) hoặc chọn nhiều ảnh, kéo thả đổi vị trí, cắt 4 góc, chọn bộ lọc, tạo PDF. Xử lý hoàn toàn trên máy, không đồng bộ Drive, không nằm trong file JSON sao lưu. Chỉ giữ 1 file cuối. Bấm vào file để mở, bấm giữ (máy tính: chuột phải) để đổi tên hoặc xoá. Khi xem file: chụm 2 ngón hoặc chạm 2 lần để phóng to.
