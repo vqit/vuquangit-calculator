@@ -17,12 +17,21 @@
    "actual": ""
   },
   {
+   "time": "2026-12-28T14:30:00Z",
+   "title": "President Trump Speaks",
+   "impact": "medium",
+   "forecast": "",
+   "previous": "",
+   "actual": ""
+  },
+  {
    "time": "2026-12-30T19:00:00Z",
    "title": "FOMC Meeting Minutes",
+   "impact": "high",
    "forecast": "",
    "previous": "",
    "actual": ""
   }
  ],
- "updated": "2026-12-28T16:58:07Z"
+ "updated": "2026-12-28T22:20:33Z"
 }
