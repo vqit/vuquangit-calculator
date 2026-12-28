@@ -1,0 +1,19 @@
+#vClip{display:none;flex:1;min-height:0;flex-direction:column;background:#fff;padding:12px 14px 0}
+#vClip.on{display:flex}
+.cbTop{flex:none;display:flex;justify-content:space-between;gap:12px;padding-bottom:12px}
+.cbTop button{height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d0d0d0;border-radius:12px;font-size:19px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cbTop svg{width:21px;height:21px}
+#cbPaste{flex:1.4;color:#2e7d32}
+#cbClear{flex:1;color:#c62828}
+.cbTop button:active,.cbCopy:active{background:#eef0fb}
+#cbList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.cbRow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #e6e6e6;align-items:flex-start}
+.cbCopy{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px solid #d0d0d0;border-radius:12px}
+.cbCopy svg{width:22px;height:22px}
+.cbMid{flex:1;min-width:0}
+.cbTx{font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cbTx.all{display:block}
+.cbMore{color:#3f51b5;font-size:17px;padding:0 6px 2px 0}
+.cbTime{font-size:14px;color:#888;margin-top:2px}
+.cbEmpty{text-align:center;color:#999;padding:40px 12px}
+@media (max-width:350px){header .bar .tab{font-size:17px;padding:0 4px}.tabs{gap:2px}}

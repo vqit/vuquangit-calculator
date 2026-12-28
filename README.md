@@ -6,7 +6,11 @@ Trong Lịch có thanh điều hướng luôn ở trên cùng: Tất cả sự k
 Bấm giữ hoặc bấm đúp vào chữ "Tháng .." giữa hai nút < > để chọn ngày/tháng/năm chạy đến. Nút "+ Thêm sự kiện" chỉ có ở màn Tất cả sự kiện (mặc định lọc "Của tôi", còn Tất cả / Ngày lễ).
 Chữ "Lịch (n)" trên thanh tiêu đề: (n) đỏ nhấp nháy khi có n sự kiện đang trong thời gian nhắc trước (hoặc tới ngày sự kiện) mà chưa bấm hoàn thành; hết ngày sự kiện thì tắt. Nút tròn ở mỗi dòng sự kiện (trên cây bút) = đã hoàn thành kỳ này, chỉ bấm được khi đã tới ngày nhắc hoặc ngày sự kiện, bấm lần nữa để bỏ.
 
-Máy tính: góc trái ô kết quả có nút "Paste" (dán số đã copy, bỏ dấu phân nhóm, khoảng cách, chữ; giữ dấu thập phân; trùng với số vừa dán thì không dán thêm) và "Copy" (copy kết quả).
+Máy tính: góc trái ô kết quả có nút "Paste" (dán số đã copy, bỏ dấu phân nhóm, khoảng cách, chữ; giữ dấu thập phân) và "Copy" (copy kết quả).
+
+## Clipboard (tab bên phải Lịch)
+
+"Dán" lưu chữ đang copy vào danh sách (tối đa 20 mục mới nhất; giống mục trên cùng thì bỏ qua). Bấm đúp hoặc giữ "Xoá tất cả" để xoá danh sách và clipboard của máy. Chỉ lưu trên máy, không đồng bộ Drive, không nằm trong JSON sao lưu.
 
 ## Scan (mở từ menu)
 

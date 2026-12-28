@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="cal.css">
 <link rel="stylesheet" href="scan.css">
+<link rel="stylesheet" href="clip.css">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
 :root{--blue:#3f51b5;--bar:#383838;--bg:#ececec;--line:#dcdcdc;--text:#111}
@@ -66,7 +67,7 @@ main.off{display:none}
 <header>
   <div class="bar">
     <button aria-label="Menu" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button></div>
+    <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button><button id="tabClip" class="tab">Clipboard</button></div>
     <button aria-label="Lịch sử" id="histBtn"><svg class="chev" id="chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
 </header>
@@ -1002,9 +1003,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     t=t.replace(/[^\d.,+−×÷^()%!]/g,'').replace(/[.,]+(?!\d)/g,'');
     t=t.replace(/[\d.,]+/g,cleanNum);
     if(!/\d/.test(t)){toast('Không có số để dán');return}
-    /* giống đúng cái vừa có ngay trước con trỏ thì không dán thêm */
-    var L=expr.slice(0,pos);
-    if(L.slice(-t.length)===t&&!(/^\d/.test(t)&&/[\d.]$/.test(L.slice(0,-t.length)))){toast('Số này đã dán rồi');return}
     startFresh();ins(t);render();
   }
   $('pasteBtn').addEventListener('click',function(){
@@ -1109,6 +1107,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 <input id="s_camInput" type="file" accept="image/*" capture="environment" hidden>
 </div>
 <section id="vCal"><div class="cs" id="calS"></div><button class="fab" id="calFab">+ Thêm sự kiện</button></section>
+<section id="vClip"><div class="cbTop"><button id="cbPaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6v16h12V5h-3"/><path d="M9 3h6v4H9zM12 11v6M9 14h6"/></svg>Dán</button><button id="cbClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg>Xoá tất cả</button></div><div id="cbList"></div></section>
 <div class="ov" id="ovA"></div>
 <div class="ov" id="ovB"></div>
 <div class="tm" id="bk">
@@ -1147,17 +1146,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   var $=function(i){return document.getElementById(i)};
   VQ.load();VQ.seedHolidays();VQ.bind();CAL.init();
   window.showTab=function(t){
-    var cal=t==='cal',scan=t==='scan';
-    $('vCalc').classList.toggle('off',cal||scan);
+    var cal=t==='cal',scan=t==='scan',clip=t==='clip';
+    $('vCalc').classList.toggle('off',cal||scan||clip);
+    $('vClip').classList.toggle('on',clip);$('tabClip').classList.toggle('on',clip);if(clip)CLIP.open();
     $('scan').classList.toggle('on',scan);
     $('vCal').classList.toggle('on',cal);
-    $('title').classList.toggle('on',!cal&&!scan);$('tabCal').classList.toggle('on',cal);
-    $('histBtn').style.visibility=cal||scan?'hidden':'visible';
+    $('title').classList.toggle('on',!cal&&!scan&&!clip);$('tabCal').classList.toggle('on',cal);
+    $('histBtn').style.visibility=cal||scan||clip?'hidden':'visible';
     $('hist').classList.remove('on');$('tm').classList.remove('on');
     $('calNav').style.display=cal?'flex':'none';
     if(cal)CAL.open();else CAL.closeOverlays();
   };
   $('tabCal').addEventListener('click',function(){window.showTab('cal')});
+  $('tabClip').addEventListener('click',function(){window.showTab('clip')});
   $('menuBtn').addEventListener('click',function(){bkGroup(false);VQ.openMenu()});
   function bkGroup(open){$('bkGroup').hidden=!open;$('bkToggle').setAttribute('aria-expanded',open)}
   $('bkToggle').addEventListener('click',function(){bkGroup($('bkGroup').hidden)});
@@ -1165,6 +1166,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 })();
 </script>
+<script src="clip.js"></script>
 <script src="scan.js"></script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
