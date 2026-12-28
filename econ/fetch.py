@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lấy lịch tin USD đỏ (Forex Factory) + số thực tế kỳ này (Myfxbook RSS) -> econ.json"""
+"""Lấy lịch tin USD đỏ + cam (Forex Factory) + số thực tế kỳ này (Myfxbook RSS) -> econ.json"""
 import json, re, sys, html, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -89,13 +89,19 @@ def build(ff_raw, rss, old, now):
     sunday = first - timedelta(days=(first.weekday() + 1) % 7)
     saturday = sunday + timedelta(days=6)
     new = []
+    impact_map = {'High': 'high', 'Medium': 'medium'}
     for r, d in zip(rows, dates):
-        if r.get('country') == 'USD' and r.get('impact') == 'High':
-            new.append({'time': iso(d), 'title': r['title'], 'forecast': r.get('forecast') or '',
+        imp = impact_map.get(r.get('impact'))
+        if r.get('country') == 'USD' and imp:
+            new.append({'time': iso(d), 'title': r['title'], 'impact': imp,
+                        'forecast': r.get('forecast') or '',
                         'previous': r.get('previous') or '', 'actual': ''})
     before = {(e['time'], e['title']): e for e in old.get('events', [])}
     for e in new:
-        e['actual'] = before.get((e['time'], e['title']), {}).get('actual', '')
+        prev_e = before.get((e['time'], e['title']), {})
+        e['actual'] = prev_e.get('actual', '')
+        if not e.get('impact') and prev_e.get('impact'):
+            e['impact'] = prev_e['impact']
     start = iso(datetime.combine(sunday, datetime.min.time(), VN) + timedelta(hours=12))
     keep_from = iso(now - timedelta(days=14))
     events = [e for e in old.get('events', []) if keep_from <= e['time'] < start] + new
@@ -125,7 +131,7 @@ def main():
         data['updated'] = iso(now)
         with open(OUT, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
-    print('%d tin đỏ USD, có thay đổi: %s' % (len(data['events']), changed))
+    print('%d tin USD (đỏ+cam), có thay đổi: %s' % (len(data['events']), changed))
 
 if __name__ == '__main__':
     sys.exit(main())
