@@ -99,4 +99,5 @@ small,.hint,.cap,#s_empty{color:#5f6368;font-size:14px}
 @media(min-width:900px){#scan section#s_home{left:0;right:0}}
 .bar .tab{white-space:nowrap}
 header .bar .tab{font-size:22px}
-@media(max-width:420px){header .bar{padding:0 4px;gap:4px}header .bar .tab{font-size:21px;padding:0 6px}header .tabs{gap:2px}header .bar #histBtn{width:32px}}
+/* 4 tab: cỡ chữ tự co theo bề ngang màn hình */
+@media(max-width:480px){header .bar{padding:0 4px;gap:0}header .bar .tab{font-size:min(21px,4.9vw);padding:0 1.4vw}header .tabs{gap:0;justify-content:space-between;min-width:0}}

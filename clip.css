@@ -16,4 +16,3 @@
 .cbMore{color:#3f51b5;font-size:17px;padding:0 6px 2px 0}
 .cbTime{font-size:14px;color:#888;margin-top:2px}
 .cbEmpty{text-align:center;color:#999;padding:40px 12px}
-@media (max-width:350px){header .bar .tab{font-size:17px;padding:0 4px}.tabs{gap:2px}}

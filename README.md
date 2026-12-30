@@ -1,18 +1,18 @@
 # vuquangit calculator v3 (Máy tính + Lịch)
 
 Một app PWA duy nhất. Mặc định mở vào Máy tính; bấm "Lịch" trên thanh tiêu đề để sang Lịch (mở thẳng "Tất cả sự kiện").
-Nút ba gạch ở góc trái mở menu: Scan, và mục "Sao lưu, khôi phục" gồm (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
+Nút ba gạch ở góc trái mở menu: Máy tính, Clipboard, Thông báo và mục "Sao lưu, khôi phục" gồm (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
 Trong Lịch có thanh điều hướng luôn ở trên cùng: Tất cả sự kiện, tìm kiếm (hiện ô tìm sự kiện, mặc định ẩn).
 Bấm giữ hoặc bấm đúp vào chữ "Tháng .." giữa hai nút < > để chọn ngày/tháng/năm chạy đến. Nút "+ Thêm sự kiện" chỉ có ở màn Tất cả sự kiện (mặc định lọc "Của tôi", còn Tất cả / Ngày lễ).
 Chữ "Lịch (n)" trên thanh tiêu đề: (n) đỏ nhấp nháy khi có n sự kiện đang trong thời gian nhắc trước (hoặc tới ngày sự kiện) mà chưa bấm hoàn thành; hết ngày sự kiện thì tắt. Nút tròn ở mỗi dòng sự kiện (trên cây bút) = đã hoàn thành kỳ này, chỉ bấm được khi đã tới ngày nhắc hoặc ngày sự kiện, bấm lần nữa để bỏ.
 
-Máy tính: góc trái ô kết quả có nút "Paste" (dán số đã copy, bỏ dấu phân nhóm, khoảng cách, chữ; giữ dấu thập phân) và "Copy" (copy kết quả).
+Máy tính: góc trái ô kết quả có nút "Copy", "Paste" (dán số đã copy, bỏ dấu phân nhóm, khoảng cách, chữ; giữ dấu thập phân); "Copy" để copy kết quả. Nút "Lịch sử" ở cùng hàng: bấm để bật/tắt lịch sử, bấm giữ để mở đầy đủ.
 
 ## Clipboard (tab bên phải Lịch)
 
-"Dán" lưu chữ đang copy vào danh sách (mặc định 10 mục mới nhất, đổi ở menu > Tùy chọn Clipboard > Bộ nhớ Clipboard; giống mục trên cùng thì bỏ qua). Bấm đúp hoặc giữ "Xoá tất cả" để xoá danh sách và clipboard của máy. Chỉ lưu trên máy, không đồng bộ Drive, không nằm trong JSON sao lưu.
+"Dán" lưu chữ đang copy vào danh sách (mặc định 10 mục mới nhất, đổi ở menu > Clipboard > Bộ nhớ Clipboard; giống mục trên cùng thì bỏ qua). Bấm đúp hoặc giữ "Xoá tất cả" để xoá danh sách và clipboard của máy. Chỉ lưu trên máy, không đồng bộ Drive, không nằm trong JSON sao lưu.
 
-## Scan (mở từ menu)
+## Scan (mở từ tab Office)
 
 Chụp (Máy ảnh) hoặc chọn nhiều ảnh, kéo thả đổi vị trí, cắt 4 góc, chọn bộ lọc, tạo PDF. Xử lý hoàn toàn trên máy, không đồng bộ Drive, không nằm trong file JSON sao lưu. Chỉ giữ 1 file cuối. Bấm vào file để mở, bấm giữ (máy tính: chuột phải) để đổi tên hoặc xoá. Khi xem file: chụm 2 ngón hoặc chạm 2 lần để phóng to.
 
