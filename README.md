@@ -10,7 +10,7 @@ Máy tính: góc trái ô kết quả có nút "Paste" (dán số đã copy, b�
 
 ## Clipboard (tab bên phải Lịch)
 
-"Dán" lưu chữ đang copy vào danh sách (tối đa 20 mục mới nhất; giống mục trên cùng thì bỏ qua). Bấm đúp hoặc giữ "Xoá tất cả" để xoá danh sách và clipboard của máy. Chỉ lưu trên máy, không đồng bộ Drive, không nằm trong JSON sao lưu.
+"Dán" lưu chữ đang copy vào danh sách (mặc định 10 mục mới nhất, đổi ở menu > Tùy chọn Clipboard > Bộ nhớ Clipboard; giống mục trên cùng thì bỏ qua). Bấm đúp hoặc giữ "Xoá tất cả" để xoá danh sách và clipboard của máy. Chỉ lưu trên máy, không đồng bộ Drive, không nằm trong JSON sao lưu.
 
 ## Scan (mở từ menu)
 
@@ -58,3 +58,5 @@ Mỗi người dùng Drive của chính họ. Người khác muốn dùng chung 
 - Cài một lần: upload đủ file (kể cả `.github/workflows/econ.yml`), vào tab Actions > "Lich kinh te" > Run workflow.
 
 Về giao diện hôm nay: bấm đúp hoặc bấm giữ vào khối ngày dương/âm lịch ở đầu trang.
+
+Thông báo sắp đầy: khi Máy tính hoặc Clipboard còn từ 3 chỗ trở xuống sẽ hiện banner. Bật/tắt ở menu bánh răng > Thông báo.

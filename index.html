@@ -38,14 +38,22 @@ header{background:#fff;color:#111;border-bottom:1px solid #dcdcdc;padding-top:en
 .bar button:active{background:rgba(0,0,0,.08)}
 #menuBtn{border-radius:8px}
 .copy{padding:10px 16px 8px;border-top:1px solid #eee;text-align:left;font-size:19px;font-weight:400;color:#ff1a1a}
-#bkGroup .it{padding-left:36px}
+#bkGroup .it,#bk .grpBox .it{padding-left:36px}
+#bk .card{max-height:calc(100% - env(safe-area-inset-top) - 56px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #bkGroup .bkst{padding-left:36px}
-#bkToggle .arr{margin-left:auto;font-size:22px;color:#888}
-#bkToggle[aria-expanded=true] .arr{transform:rotate(90deg)}
+.grp .arr{margin-left:auto;font-size:22px;color:#888}
+.grp[aria-expanded=true] .arr{transform:rotate(90deg)}
 .chev{transition:transform .2s}
 .chev.up{transform:rotate(180deg)}
 .tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 main.off{display:none}
+.warn{flex:none;background:#fff;color:#c62828;border:1px solid #c62828;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center}
+.warn[hidden]{display:none}
+#clipWarn{margin-bottom:10px}
+.tgl{margin-left:auto;width:42px;height:25px;border-radius:13px;background:#bbb;position:relative;flex:none}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s}
+[aria-checked=true] .tgl{background:#3f51b5}
+[aria-checked=true] .tgl::after{left:19px}
 .tm{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;display:none}
 .tm.on{display:block}
 .tm .dim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.14)}
@@ -66,7 +74,7 @@ main.off{display:none}
 </style>
 <header>
   <div class="bar">
-    <button aria-label="Menu" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button aria-label="Cài đặt" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 .96z"/></svg></button>
     <div class="tabs"><button id="title" class="tab on">Máy tính</button><button id="tabCal" class="tab">Lịch</button><button id="tabClip" class="tab">Clipboard</button></div>
     <button aria-label="Lịch sử" id="histBtn"><svg class="chev" id="chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
@@ -118,6 +126,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 @media (max-height:700px){.k{height:14.4vw;font-size:28px}}
 </style>
 <main id="vCalc">
+  <div class="warn" id="calcWarn" role="alert" hidden></div>
   <div class="disp">
     <div class="tape" id="tape"></div>
     <div class="rule" id="rule"></div>
@@ -222,9 +231,14 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   <div class="hl" id="hl"></div>
 </div>
 
-<div class="tm" id="tm">
-  <div class="dim" id="tmDim"></div>
+<div class="tm" id="bk">
+  <div class="dim" id="bkDim"></div>
   <div class="card">
+    <div class="bp show" id="bkMain">
+      <button class="it" id="mScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button>
+      <div class="sep"></div>
+      <button class="it grp" id="optCalcBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Tùy chọn Máy tính<span class="arr" aria-hidden="true">›</span></button>
+      <div class="grpBox" id="optCalc" hidden>
     <button class="it" id="tmDel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>Xóa lịch sử</button>
     <div class="box" id="tmDelBox">
       <div class="pn show" id="dList">
@@ -254,6 +268,39 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
       <div class="err" id="tmErr"></div>
       <div class="acts"><button class="cn" id="tmMemNo">Hủy</button><button class="sv" id="tmMemYes">Lưu</button></div>
     </div>
+      </div>
+      <button class="it grp" id="optClipBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6v16h12V5h-3"/><path d="M9 3h6v4H9z"/></svg>Tùy chọn Clipboard<span class="arr" aria-hidden="true">›</span></button>
+      <div class="grpBox" id="optClip" hidden>
+      <button class="it" id="cbMem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>Bộ nhớ Clipboard</button>
+      <div class="box" id="cbMemBox"><div class="lb">Lưu tối đa (số mục)</div><input id="cbInp" type="text" inputmode="numeric" autocomplete="off"><div class="err" id="cbErr"></div><div class="acts"><button class="cn" id="cbMemNo">Hủy</button><button class="sv" id="cbMemYes">Lưu</button></div></div>
+      </div>
+      <button class="it grp" id="notiBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4"/></svg>Thông báo<span class="arr" aria-hidden="true">›</span></button>
+      <div class="grpBox" id="notiBox" hidden>
+      <button class="it" id="warnSw" role="switch" aria-checked="true">Thông báo khi sắp đầy<span class="tgl" aria-hidden="true"></span></button>
+      </div>
+      <button class="it grp" id="bkToggle" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2"/></svg>Sao lưu, khôi phục<span class="arr" aria-hidden="true">›</span></button>
+      <div id="bkGroup" hidden>
+      <button class="it" id="bkSync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18H7z"/></svg>Đồng bộ Google Drive</button>
+      <div class="bkst" id="bkSt"></div>
+      <div class="sep"></div>
+      <button class="it" id="bkExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Xuất JSON</button>
+      <button class="it" id="bkImpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Nhập JSON</button>
+      </div>
+      <div class="copy">© vuquangit</div>
+    </div>
+    <div class="bp" id="bkImp">
+      <div class="bkh">Nhập JSON</div>
+      <div class="bkt" id="bkImpT"></div>
+      <div class="bkd" id="bkMergeD"></div>
+      <div class="bkd" id="bkReplD"></div>
+      <div class="acts"><button class="cn" id="bkImpNo">Hủy</button><button class="sv" id="bkMerge">Gộp</button><button class="dg" id="bkRepl">Thay thế</button></div>
+    </div>
+    <div class="bp" id="bkConf">
+      <div class="bkh" style="color:#c62828">Cảnh báo</div>
+      <div class="bkt" id="bkConfT"></div>
+      <div class="acts"><button class="cn" id="bkConfNo">Quay lại</button><button class="dg" id="bkConfYes">Thay thế</button></div>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain" style="display:none">
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -546,7 +593,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     flush();
     prevEl.appendChild(f);
   }
+  /* banner sắp đầy: dùng chung cho Máy tính và Clipboard */
+  window.updWarn=function(id,n,max){
+    var off=false;try{off=localStorage.getItem('vq_warn')==='0'}catch(e){}
+    var left=Math.max(0,max-n),el=$(id);
+    el.hidden=off||left>3;
+    el.textContent='Còn '+left+' mục nữa là đạt giới hạn '+fmt(String(max))+' bản lưu, vào cài đặt để tăng lên nếu cần';
+  };
+  window.updCalcWarn=function(){updWarn('calcWarn',hist.length,maxHist)};
   function render(){
+    updCalcWarn();
     if(tapeN!==hist.length)renderTape();
     exprEl.textContent='';
     var f=document.createDocumentFragment();
@@ -833,16 +889,14 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   },openHist);
   $('closeHist').addEventListener('click',closeHistScreen);
 
-  /* ---------- menu (bấm giữ tên ứng dụng) ---------- */
-  var tm=$('tm'),tmDelBox=$('tmDelBox'),tmMemBox=$('tmMemBox'),tmInp=$('tmInp'),tmErr=$('tmErr');
+  /* ---------- tùy chọn máy tính (trong menu tổng) ---------- */
+  var tm=$('bk'),tmDelBox=$('tmDelBox'),tmMemBox=$('tmMemBox'),tmInp=$('tmInp'),tmErr=$('tmErr');
   function closeTm(){tm.classList.remove('on')}
-  function openTm(){
+  window.resetCalcOpts=function(){
     tmDelBox.classList.remove('show');tmMemBox.classList.remove('show');tmErr.textContent='';
-    delState('list');
-    tm.classList.add('on');
-  }
-  bindPress($('title'),function(){window.showTab('calc')},function(){if(!$('vCalc').classList.contains('off'))openTm()});
-  $('tmDim').addEventListener('click',closeTm);
+    pend=null;delState('list');
+  };
+  $('title').addEventListener('click',function(){window.showTab('calc')});
   /* ---------- toast ---------- */
   var toastEl=$('toast'),toastT=null;
   function toast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on')},3200)}
@@ -953,7 +1007,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   document.addEventListener('keydown',function(ev){
     if(ev.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))return;
     if($('vCalc').classList.contains('off')||$('bk').classList.contains('on'))return;
-    if(tm.classList.contains('on')||histEl.classList.contains('on')){
+    if(histEl.classList.contains('on')){
       if(ev.key==='Escape'){closeTm();closeHistScreen()}
       return;
     }
@@ -979,7 +1033,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   document.addEventListener('paste',function(ev){
     if(ev.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))return;
     if($('vCalc').classList.contains('off')||$('bk').classList.contains('on'))return;
-    if(tm.classList.contains('on')||histEl.classList.contains('on'))return;
+    if($('bk').classList.contains('on')||histEl.classList.contains('on'))return;
     var cd=ev.clipboardData||window.clipboardData;
     var t=cd?cd.getData('text'):'';
     if(!t)return;
@@ -1084,7 +1138,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
   <main class="stage"><canvas id="s_preview"></canvas><button id="s_prev" aria-label="Trang trước">‹</button><button id="s_next" aria-label="Trang sau">›</button></main>
   <footer>
     <div class="seg" id="s_filters"><button data-f="orig">Màu gốc</button><button data-f="clear">Màu rõ nét</button><button data-f="bw">Đen trắng</button></div>
-    <label class="sw">Áp dụng cho tất cả các trang<input type="checkbox" id="s_all" checked role="switch"></label>
+    <label class="tgl">Áp dụng cho tất cả các trang<input type="checkbox" id="s_all" checked role="switch"></label>
     <div class="two"><button class="sec" data-add="more">+ Thêm trang</button><button class="pri" id="s_done">Xong</button></div>
   </footer>
 </section>
@@ -1107,40 +1161,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 <input id="s_camInput" type="file" accept="image/*" capture="environment" hidden>
 </div>
 <section id="vCal"><div class="cs" id="calS"></div><button class="fab" id="calFab">+ Thêm sự kiện</button></section>
-<section id="vClip"><div class="cbTop"><button id="cbPaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6v16h12V5h-3"/><path d="M9 3h6v4H9zM12 11v6M9 14h6"/></svg>Dán</button><button id="cbClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg>Xoá tất cả</button></div><div id="cbList"></div></section>
+<section id="vClip"><div class="warn" id="clipWarn" role="alert" hidden></div><div class="cbTop"><button id="cbPaste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6v16h12V5h-3"/><path d="M9 3h6v4H9zM12 11v6M9 14h6"/></svg>Dán</button><button id="cbClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg>Xoá tất cả</button></div><div id="cbList"></div></section>
 <div class="ov" id="ovA"></div>
 <div class="ov" id="ovB"></div>
-<div class="tm" id="bk">
-  <div class="dim" id="bkDim"></div>
-  <div class="card">
-    <div class="bp show" id="bkMain">
-      <button class="it" id="mScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button>
-      <div class="sep"></div>
-      <button class="it" id="bkToggle" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2"/></svg>Sao lưu, khôi phục<span class="arr" aria-hidden="true">›</span></button>
-      <div id="bkGroup" hidden>
-      <button class="it" id="bkSync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18H7z"/></svg>Đồng bộ Google Drive</button>
-      <div class="bkst" id="bkSt"></div>
-      <div class="sep"></div>
-      <button class="it" id="bkExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Xuất JSON</button>
-      <button class="it" id="bkImpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Nhập JSON</button>
-      </div>
-      <div class="copy">© vuquangit</div>
-    </div>
-    <div class="bp" id="bkImp">
-      <div class="bkh">Nhập JSON</div>
-      <div class="bkt" id="bkImpT"></div>
-      <div class="bkd" id="bkMergeD"></div>
-      <div class="bkd" id="bkReplD"></div>
-      <div class="acts"><button class="cn" id="bkImpNo">Hủy</button><button class="sv" id="bkMerge">Gộp</button><button class="dg" id="bkRepl">Thay thế</button></div>
-    </div>
-    <div class="bp" id="bkConf">
-      <div class="bkh" style="color:#c62828">Cảnh báo</div>
-      <div class="bkt" id="bkConfT"></div>
-      <div class="acts"><button class="cn" id="bkConfNo">Quay lại</button><button class="dg" id="bkConfYes">Thay thế</button></div>
-    </div>
-    <input type="file" id="bkFile" accept=".json,application/json,text/plain" style="display:none">
-  </div>
-</div>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -1153,15 +1176,29 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
     $('vCal').classList.toggle('on',cal);
     $('title').classList.toggle('on',!cal&&!scan&&!clip);$('tabCal').classList.toggle('on',cal);
     $('histBtn').style.visibility=cal||scan||clip?'hidden':'visible';
-    $('hist').classList.remove('on');$('tm').classList.remove('on');
+    $('hist').classList.remove('on');
     $('calNav').style.display=cal?'flex':'none';
     if(cal)CAL.open();else CAL.closeOverlays();
+    if(!cal&&!scan&&!clip)window.dispatchEvent(new Event('resize'));
   };
   $('tabCal').addEventListener('click',function(){window.showTab('cal')});
   $('tabClip').addEventListener('click',function(){window.showTab('clip')});
-  $('menuBtn').addEventListener('click',function(){bkGroup(false);VQ.openMenu()});
-  function bkGroup(open){$('bkGroup').hidden=!open;$('bkToggle').setAttribute('aria-expanded',open)}
-  $('bkToggle').addEventListener('click',function(){bkGroup($('bkGroup').hidden)});
+  var GRPS=[['optCalcBtn','optCalc'],['optClipBtn','optClip'],['notiBtn','notiBox'],['bkToggle','bkGroup']];
+  function setGrp(g,open){$(g[1]).hidden=!open;$(g[0]).setAttribute('aria-expanded',open)}
+  GRPS.forEach(function(g){$(g[0]).addEventListener('click',function(){setGrp(g,$(g[1]).hidden)})});
+  $('menuBtn').addEventListener('click',function(){
+    GRPS.forEach(function(g){setGrp(g,false)});resetCalcOpts();$('cbMemBox').classList.remove('show');VQ.openMenu();
+    $('bk').querySelector('.card').scrollTop=0;
+  });
+  var sw=$('warnSw');
+  try{sw.setAttribute('aria-checked',localStorage.getItem('vq_warn')!=='0')}catch(e){}
+  sw.addEventListener('click',function(){
+    var on=sw.getAttribute('aria-checked')!=='true';
+    sw.setAttribute('aria-checked',on);
+    try{localStorage.setItem('vq_warn',on?'1':'0')}catch(e){}
+    render_warn();
+  });
+  function render_warn(){updCalcWarn();CLIP.warn();window.dispatchEvent(new Event('resize'))}
   $('mScan').addEventListener('click',function(){$('bk').classList.remove('on');window.showTab('scan')});
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 })();
